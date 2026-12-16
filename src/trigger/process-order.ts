@@ -2,7 +2,7 @@ import { task, logger } from "@trigger.dev/sdk";
 import { eq, sql } from "drizzle-orm";
 import { db, t } from "@/lib/db";
 import { providers } from "@/lib/ai";
-import { copyUrlToStorage, keys, presignDownload } from "@/lib/storage/b2";
+import { keys, presignDownload, saveResult } from "@/lib/storage/b2";
 import { processGarment } from "./process-garment";
 
 /**
@@ -18,16 +18,17 @@ export const processOrder = task({
 
     const garments = await db().select().from(t.garments).where(eq(t.garments.orderId, orderId));
 
-    // 1. Clean every garment photo once; all model shots reuse the result.
-    for (const g of garments) {
+    // 1. Clean every garment photo once (only if a cleanup provider is configured).
+    const cleaner = providers.cleaner;
+    for (const g of cleaner ? garments : []) {
       if (g.cleanImageKey) continue;
       const [gen] = await db()
         .insert(t.generations)
-        .values({ garmentId: g.id, step: "cleanup", provider: providers.cleaner.name })
+        .values({ garmentId: g.id, step: "cleanup", provider: cleaner!.name })
         .returning();
       try {
-        const result = await providers.cleaner.removeBackground({ imageUrl: await presignDownload(g.rawImageKey) });
-        const cleanKey = await copyUrlToStorage(result.outputUrl, keys.clean(g.orgId, g.id));
+        const result = await cleaner!.removeBackground({ imageUrl: await presignDownload(g.rawImageKey) });
+        const cleanKey = await saveResult(result, keys.clean(g.orgId, g.id));
         await db().update(t.garments).set({ cleanImageKey: cleanKey }).where(eq(t.garments.id, g.id));
         await db()
           .update(t.generations)

@@ -1,4 +1,4 @@
-import type { ImageEditProvider } from "./types";
+import type { ImageEditProvider, TryOnProvider } from "./types";
 
 /**
  * Image generation through OpenRouter's Images API (POST /api/v1/images).
@@ -76,5 +76,32 @@ export const openRouterEditor: ImageEditProvider = {
         `${prompt}\n\nKeep the person's face, hair, body and the garment exactly as in the first image. ` +
         "Do not change the garment's colour, print, logo or fit. Photorealistic fashion e-commerce photo.",
       references: [imageUrl, ...referenceUrls],
+    }),
+};
+
+const CATEGORY_WORDS = {
+  auto: "garment",
+  tops: "top",
+  bottoms: "bottoms",
+  "one-pieces": "dress or one-piece",
+} as const;
+
+/**
+ * Try-on with a general image model: the saved model shot is the first reference,
+ * the customer's garment photo the second. The garment photo may have a messy
+ * background, so no separate cleanup step is needed.
+ */
+export const openRouterTryOn: TryOnProvider = {
+  name: `openrouter:${MODEL}`,
+  tryOn: ({ garmentUrl, modelShotUrl, category, quality }) =>
+    generateImage({
+      prompt:
+        `Dress the person from the first image in the ${CATEGORY_WORDS[category]} shown in the second image. ` +
+        "The second image is a product photo and may have a cluttered background, creases or poor lighting: ignore all of that and use only the garment. " +
+        "Reproduce the garment exactly: same colour, fabric, pattern, print, logo, text, stitching and length. Fit it naturally to the body with realistic drape. " +
+        "Keep everything else from the first image identical: the same face, hair, skin tone, body, pose, background and lighting. " +
+        "Replace only the clothing the garment covers. Photorealistic fashion e-commerce photo, sharp focus." +
+        (quality === "max" ? " Take extra care that every printed detail and letter on the garment is copied exactly." : ""),
+      references: [modelShotUrl, garmentUrl],
     }),
 };

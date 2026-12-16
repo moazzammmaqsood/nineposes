@@ -2,14 +2,14 @@ import { task, queue, logger } from "@trigger.dev/sdk";
 import { and, eq } from "drizzle-orm";
 import { db, t } from "@/lib/db";
 import { providers, FACE_MATCH_THRESHOLD, MAX_ATTEMPTS } from "@/lib/ai";
-import { copyUrlToStorage, getObjectBytes, keys, presignDownload, putObject } from "@/lib/storage/b2";
+import { getObjectBytes, keys, presignDownload, putObject, saveResult } from "@/lib/storage/b2";
 
-// FASHN starts accounts at 6 concurrent jobs.
+// Keeps provider concurrency and spend predictable.
 const aiQueue = queue({ name: "ai-generation", concurrencyLimit: 6 });
 
 /**
  * One garment on one model shot: try-on, optional scene edit, face check.
- * Retries up to MAX_ATTEMPTS (the last ones with Try-On Max), then flags it.
+ * Retries up to MAX_ATTEMPTS (later ones in "max" quality), then flags it.
  */
 export const processGarment = task({
   id: "process-garment",
@@ -34,7 +34,7 @@ export const processGarment = task({
         .returning();
 
       try {
-        // Try-on onto the saved model shot: the face is never regenerated.
+        // Try-on onto the saved model shot, which carries the fixed model's identity.
         const tryOn = await providers.tryOn.tryOn({
           garmentUrl,
           modelShotUrl: shotUrl,
@@ -42,7 +42,7 @@ export const processGarment = task({
           quality,
           seed: 42 + attempt,
         });
-        let outputKey = await copyUrlToStorage(tryOn.outputUrl, keys.output(g.orgId, garmentId, gen.id));
+        let outputKey = await saveResult(tryOn, keys.output(g.orgId, garmentId, gen.id));
         let cost = tryOn.costUsd;
 
         if (order.scenePrompt) {

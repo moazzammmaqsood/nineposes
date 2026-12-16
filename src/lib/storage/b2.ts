@@ -59,6 +59,12 @@ export async function copyUrlToStorage(url: string, key: string) {
   return key;
 }
 
+/** Store a provider result (URL or bytes) in B2 under the given key. */
+export async function saveResult(result: { outputUrl: string } | { bytes: Uint8Array; mimeType: string }, key: string) {
+  if ("outputUrl" in result) return copyUrlToStorage(result.outputUrl, key);
+  return putObject(key, result.bytes, result.mimeType);
+}
+
 export const keys = {
   raw: (orgId: string, orderId: string, file: string) => `orgs/${orgId}/orders/${orderId}/raw/${file}`,
   clean: (orgId: string, garmentId: string) => `orgs/${orgId}/garments/${garmentId}/clean.png`,

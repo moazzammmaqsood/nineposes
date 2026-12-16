@@ -1,14 +1,13 @@
 /**
  * Provider interfaces. Jobs only talk to these, so a provider can be swapped
  * by writing one new file and changing src/lib/ai/index.ts.
- * Inputs are image URLs (short-lived B2 links); outputs are provider URLs that
- * the job copies into B2.
+ * Inputs are image URLs (short-lived B2 links); outputs are saved into B2 by the job.
  */
-export interface ProviderResult {
-  outputUrl: string;
-  costUsd: number;
-  providerJobId?: string;
-}
+/** A provider answers with either a URL to download or the image bytes. */
+export type ProviderResult = { costUsd: number; providerJobId?: string } & (
+  | { outputUrl: string }
+  | { bytes: Uint8Array; mimeType: string }
+);
 
 export interface GarmentCleaner {
   readonly name: string;

@@ -1,6 +1,8 @@
 import type { GarmentCleaner, ProviderResult, TryOnProvider } from "./types";
 
 /**
+ * Optional: FASHN dedicated try-on (not used by default). To use it, set
+ * TRYON_PROVIDER=fashn and FASHN_API_KEY.
  * FASHN API: https://docs.fashn.ai
  * POST /v1/run starts a job; GET /v1/status/{id} returns its state.
  * Credits are $0.075 each; the x-fashn-credits-used header reports usage.
