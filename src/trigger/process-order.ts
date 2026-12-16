@@ -1,0 +1,59 @@
+import { task, logger } from "@trigger.dev/sdk";
+import { eq } from "drizzle-orm";
+import { db, t } from "@/lib/db";
+import { providers } from "@/lib/ai";
+import { copyUrlToStorage, keys, presignDownload } from "@/lib/storage/b2";
+import { processGarment } from "./process-garment";
+
+/**
+ * Runs one submitted order: cleans each garment photo once, then fans out a
+ * process-garment job per garment and chosen model shot, and waits for all.
+ */
+export const processOrder = task({
+  id: "process-order",
+  run: async ({ orderId }: { orderId: string }) => {
+    const [order] = await db().select().from(t.orders).where(eq(t.orders.id, orderId));
+    if (!order) throw new Error(`Order ${orderId} not found`);
+    await db().update(t.orders).set({ status: "processing" }).where(eq(t.orders.id, orderId));
+
+    const garments = await db().select().from(t.garments).where(eq(t.garments.orderId, orderId));
+
+    // 1. Clean every garment photo once; all model shots reuse the result.
+    for (const g of garments) {
+      if (g.cleanImageKey) continue;
+      const [gen] = await db()
+        .insert(t.generations)
+        .values({ garmentId: g.id, step: "cleanup", provider: providers.cleaner.name })
+        .returning();
+      try {
+        const result = await providers.cleaner.removeBackground({ imageUrl: await presignDownload(g.rawImageKey) });
+        const cleanKey = await copyUrlToStorage(result.outputUrl, keys.clean(g.orgId, g.id));
+        await db().update(t.garments).set({ cleanImageKey: cleanKey }).where(eq(t.garments.id, g.id));
+        await db()
+          .update(t.generations)
+          .set({ status: "succeeded", outputKey: cleanKey, costUsd: result.costUsd.toFixed(4), providerJobId: result.providerJobId })
+          .where(eq(t.generations.id, gen.id));
+      } catch (err) {
+        // Fall back to the raw photo; try-on models handle backgrounds reasonably well.
+        logger.warn("Cleanup failed, using raw photo", { garmentId: g.id, err: String(err) });
+        await db()
+          .update(t.generations)
+          .set({ status: "failed", error: String(err) })
+          .where(eq(t.generations.id, gen.id));
+      }
+    }
+
+    // 2. One job per garment x model shot.
+    const items = garments.flatMap((g) =>
+      order.modelShotIds.map((modelShotId) => ({ payload: { garmentId: g.id, modelShotId, orderId } })),
+    );
+    const results = await processGarment.batchTriggerAndWait(items);
+    const anyFlagged = results.runs.some((r) => !r.ok || r.output?.flagged);
+
+    await db()
+      .update(t.orders)
+      .set({ status: anyFlagged ? "needs_attention" : "in_review" })
+      .where(eq(t.orders.id, orderId));
+    return { images: items.length, anyFlagged };
+  },
+});

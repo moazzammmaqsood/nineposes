@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PortfolAI
 
-## Getting Started
+Brands upload simple garment photos and get back studio photos worn by a fixed roster of AI models.
 
-First, run the development server:
+**Stack:** Next.js 16 on Vercel · Neon Postgres (Drizzle) · Backblaze B2 · Descope · Trigger.dev · FASHN · Nano Banana Pro (Gemini) · optional AWS Rekognition face check.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## How it works
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. A brand picks models, uploads photos straight to Backblaze through one-time links, and submits (credits are reserved).
+2. `process-order` (Trigger.dev) removes each garment's background once, then runs `process-garment` for each garment × model shot, 6 at a time.
+3. `process-garment` tries the garment onto the saved model shot with FASHN, optionally re-stages it with Nano Banana Pro, checks the face against the model's reference, and retries up to 3 times (later tries with Try-On Max).
+4. An admin approves or redoes each image at `/review`, then delivers the order. The brand sees the gallery and a share link.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create accounts (EU / Frankfurt region where offered): Vercel, Neon, Backblaze B2 (private bucket), Descope, Trigger.dev, FASHN, Google AI Studio.
+2. `cp .env.example .env.local` and fill it in.
+3. `npm install`
+4. `npm run db:push` creates the tables in Neon.
+5. In Backblaze, add a CORS rule on the bucket allowing `PUT` from your site's domain (and `http://localhost:3000`).
+6. In Descope, make sure the `sign-up-or-in` flow exists and add your domain to approved domains.
+7. Build the first models: `npm run roster -- "Lena" female "25-30" slim "Scandinavian woman, shoulder-length blonde hair"`. Check the images in B2, then approve: `UPDATE roster_models SET status = 'approved' WHERE name = 'Lena';`
+8. Give your account credits for testing: `UPDATE organizations SET credit_balance = 50;`
+9. Run locally: `npm run dev` and, in a second terminal, `npm run trigger:dev`.
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+- **Vercel:** import the GitHub repo and add every variable from `.env.example`.
+- **Trigger.dev:** `npm run trigger:deploy`, and add the same variables in the Trigger.dev dashboard (the jobs run there, not on Vercel).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Local website |
+| `npm run trigger:dev` | Runs the background jobs locally |
+| `npm run db:push` | Syncs the schema to the database |
+| `npm run roster` | Creates a new AI model and its base shots |
+| `npm run typecheck` / `npm run lint` / `npm run build` | Checks |
 
-## Deploy on Vercel
+## Not built yet
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Delivery emails (pick a provider; see the TODO in `src/app/(admin)/review/actions.ts`)
+- Buying credits (Stripe)
+- Inventory (the `garments.attributes` column is the starting point)
