@@ -11,7 +11,7 @@ async function SharePageContent(props: PageProps<"/share/[token]">) {
     .from(t.orders)
     .where(and(eq(t.orders.shareToken, token), eq(t.orders.status, "delivered")));
   if (!order) notFound();
-  const images = await orderImages(order.id, { approvedOnly: true });
+  const images = await orderImages(order.id);
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
       <h1 className="mb-6 text-2xl font-semibold">Photoshoot</h1>

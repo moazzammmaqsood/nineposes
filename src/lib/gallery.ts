@@ -3,8 +3,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db, t } from "@/lib/db";
 import { presignDownload } from "@/lib/storage/b2";
 
-/** Final image per garment and model shot for an order, with display links. */
-export async function orderImages(orderId: string, opts: { approvedOnly?: boolean } = {}) {
+/** Current image per garment and model shot for an order (rejected ones hidden), with display links. */
+export async function orderImages(orderId: string) {
   const garments = await db().select().from(t.garments).where(eq(t.garments.orderId, orderId));
   if (garments.length === 0) return [];
   const gens = await db()
@@ -18,10 +18,11 @@ export async function orderImages(orderId: string, opts: { approvedOnly?: boolea
   const decision = new Map(reviews.map((r) => [r.generationId, r.decision]));
 
   const rows = gens
-    .filter((g) => g.outputKey && (!opts.approvedOnly || decision.get(g.id) === "approve"))
+    .filter((g) => g.outputKey && decision.get(g.id) !== "reject")
     .map(async (g) => ({
       generationId: g.id,
       garmentId: g.garmentId,
+      modelShotId: g.modelShotId,
       faceScore: g.faceScore,
       decision: decision.get(g.id) ?? null,
       url: await presignDownload(g.outputKey!),

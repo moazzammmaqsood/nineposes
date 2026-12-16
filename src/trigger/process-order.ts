@@ -1,5 +1,5 @@
 import { task, logger } from "@trigger.dev/sdk";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db, t } from "@/lib/db";
 import { providers } from "@/lib/ai";
 import { copyUrlToStorage, keys, presignDownload } from "@/lib/storage/b2";
@@ -48,12 +48,30 @@ export const processOrder = task({
       order.modelShotIds.map((modelShotId) => ({ payload: { garmentId: g.id, modelShotId, orderId } })),
     );
     const results = await processGarment.batchTriggerAndWait(items);
-    const anyFlagged = results.runs.some((r) => !r.ok || r.output?.flagged);
+    const flagged = results.runs.filter((r) => !r.ok || r.output?.flagged).length;
 
+    // Images that failed every retry are refunded.
+    if (flagged > 0) {
+      const refund = flagged * (order.highRes ? 2 : 1);
+      await db()
+        .update(t.organizations)
+        .set({ creditBalance: sql`${t.organizations.creditBalance} + ${refund}` })
+        .where(eq(t.organizations.id, order.orgId));
+      await db()
+        .insert(t.creditLedger)
+        .values({ orgId: order.orgId, change: refund, reason: `refund: ${flagged} failed images, order ${order.id}` });
+    }
+
+    // No staff review: results go straight to the customer, who can approve or redo each image.
     await db()
       .update(t.orders)
-      .set({ status: anyFlagged ? "needs_attention" : "in_review" })
+      .set({
+        status: flagged === items.length ? "needs_attention" : "delivered",
+        deliveredAt: new Date(),
+        shareToken: order.shareToken ?? crypto.randomUUID().replaceAll("-", ""),
+      })
       .where(eq(t.orders.id, orderId));
-    return { images: items.length, anyFlagged };
+    // TODO: send the "your photos are ready" email once an email provider is chosen.
+    return { images: items.length, flagged };
   },
 });

@@ -9,7 +9,7 @@ Brands upload simple garment photos and get back studio photos worn by a fixed r
 1. A brand picks models, uploads photos straight to Backblaze through one-time links, and submits (credits are reserved).
 2. `process-order` (Trigger.dev) removes each garment's background once, then runs `process-garment` for each garment × model shot, 6 at a time.
 3. `process-garment` tries the garment onto the saved model shot with FASHN, optionally re-stages it with Nano Banana Pro, checks the face against the model's reference, and retries up to 3 times (later tries with Try-On Max).
-4. An admin approves or redoes each image at `/review`, then delivers the order. The brand sees the gallery and a share link.
+4. There is no staff review. When the jobs finish, the order is delivered automatically and images that failed every retry are refunded. The brand approves each image or asks for a redo (2 free per image), and gets a share link.
 
 ## Setup
 
@@ -40,6 +40,6 @@ Brands upload simple garment photos and get back studio photos worn by a fixed r
 
 ## Not built yet
 
-- Delivery emails (pick a provider; see the TODO in `src/app/(admin)/review/actions.ts`)
+- Delivery emails (pick a provider; see the TODO in `src/trigger/process-order.ts`)
 - Buying credits (Stripe)
 - Inventory (the `garments.attributes` column is the starting point)
