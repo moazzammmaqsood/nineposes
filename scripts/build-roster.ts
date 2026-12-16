@@ -5,7 +5,7 @@
  *   UPDATE roster_models SET status = 'approved' WHERE name = 'Lena';
  */
 import { db, t } from "../src/lib/db";
-import { generateImage } from "../src/lib/ai/gemini";
+import { generateImage, toDataUrl } from "../src/lib/ai/openrouter";
 import { keys, putObject } from "../src/lib/storage/b2";
 
 const POSES = [
@@ -30,15 +30,15 @@ async function main() {
     "Wearing a plain fitted white t-shirt and plain light-grey trousers, white sneakers. Seamless light-grey studio backdrop, soft even lighting, sharp focus, photorealistic.";
 
   // Face close-up first: it becomes the identity reference for every other image.
-  const face = await generateImage([{ text: `${look} Head-and-shoulders portrait, looking at the camera, neutral expression.` }]);
+  const face = await generateImage({ prompt: `${look} Head-and-shoulders portrait, looking at the camera, neutral expression.`, aspectRatio: "1:1" });
   const faceKey = await putObject(keys.roster(model.id, "face.png"), face.bytes, face.mimeType);
-  const faceInline = { inlineData: { mimeType: face.mimeType, data: Buffer.from(face.bytes).toString("base64") } };
+  const faceRef = toDataUrl(face.bytes, face.mimeType);
 
   for (const p of POSES) {
-    const img = await generateImage([
-      faceInline,
-      { text: `${look} Same person as the reference image, identical face and hair. Pose: ${p.text}.` },
-    ]);
+    const img = await generateImage({
+      prompt: `${look} Same person as the reference image, identical face and hair. Pose: ${p.text}.`,
+      references: [faceRef],
+    });
     const key = await putObject(keys.roster(model.id, `${p.pose}.png`), img.bytes, img.mimeType);
     await db().insert(t.modelShots).values({ rosterModelId: model.id, pose: p.pose, imageKey: key });
   }

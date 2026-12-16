@@ -19,7 +19,6 @@
     "@aws-sdk/client-s3": "^3.1191.0",
     "@aws-sdk/s3-request-presigner": "^3.1191.0",
     "@descope/nextjs-sdk": "^1.0.10",
-    "@google/genai": "^3.11.0",
     "@neondatabase/serverless": "^1.2.2",
     "@trigger.dev/sdk": "^4.9.9",
     "drizzle-orm": "^0.45.4",

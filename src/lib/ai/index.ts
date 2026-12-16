@@ -1,12 +1,12 @@
 import { fashnCleaner, fashnTryOn } from "./fashn";
-import { geminiEditor } from "./gemini";
+import { openRouterEditor } from "./openrouter";
 import { rekognitionMatcher, skipMatcher } from "./face-match";
 
 /** The one place that decides which provider handles each step. */
 export const providers = {
   cleaner: fashnCleaner,
   tryOn: fashnTryOn,
-  sceneEditor: geminiEditor,
+  sceneEditor: openRouterEditor,
   faceMatcher: process.env.FACE_CHECK === "rekognition" ? rekognitionMatcher : skipMatcher,
 };
 
