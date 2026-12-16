@@ -13,24 +13,30 @@ async function OrdersPageContent() {
   const orders = await db().select().from(t.orders).where(eq(t.orders.orgId, user.orgId)).orderBy(desc(t.orders.createdAt));
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
+    <main className="mx-auto max-w-5xl px-6 py-12">
       <div className="mb-8 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Your photoshoots</h1>
-          <p className="text-sm text-neutral-600">{org?.creditBalance ?? 0} credits left</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Your photoshoots</h1>
+          <p className="mt-1 text-sm text-muted">
+            <span className="font-medium text-brand-600">{org?.creditBalance ?? 0}</span> credits left
+          </p>
         </div>
-        <Link href="/orders/new" className="rounded-md bg-neutral-900 px-4 py-2 text-white">
+        <Link href="/orders/new" className="btn-primary">
           New photoshoot
         </Link>
       </div>
       {orders.length === 0 ? (
-        <p className="text-neutral-600">No photoshoots yet.</p>
+        <div className="card grid place-items-center gap-3 px-6 py-16 text-center">
+          <p className="font-medium">No photoshoots yet</p>
+          <p className="text-sm text-muted">Upload a garment photo to get your first on-model images.</p>
+          <Link href="/orders/new" className="btn-primary mt-2">Start a photoshoot</Link>
+        </div>
       ) : (
-        <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+        <ul className="card divide-y divide-line overflow-hidden">
           {orders.map((o) => (
             <li key={o.id}>
-              <Link href={`/orders/${o.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-neutral-50">
-                <span>{o.createdAt.toLocaleDateString("en-GB")}</span>
+              <Link href={`/orders/${o.id}`} className="flex items-center justify-between px-5 py-4 transition hover:bg-brand-50/50">
+                <span className="text-sm font-medium">{o.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
                 <StatusBadge status={o.status} />
               </Link>
             </li>

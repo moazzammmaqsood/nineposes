@@ -25,13 +25,13 @@ async function NewOrderPageContent() {
   );
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <h1 className="mb-2 text-2xl font-semibold">New photoshoot</h1>
-      <p className="mb-8 text-neutral-600">
+    <main className="mx-auto max-w-5xl px-6 py-12">
+      <h1 className="text-3xl font-semibold tracking-tight">New photoshoot</h1>
+      <p className="mb-10 mt-2 max-w-2xl text-muted">
         Lay each garment flat in daylight with the whole item in frame. Every garment is shot on each model you pick.
       </p>
       {shots.length === 0 ? (
-        <p className="text-amber-700">No models are available yet. Ask an admin to approve the roster.</p>
+        <p className="card px-6 py-10 text-center text-muted">No models are available yet. Approve at least one model in the roster first.</p>
       ) : (
         <NewOrderForm shots={shots} />
       )}

@@ -23,15 +23,15 @@ async function OrderPageContent(props: PageProps<"/orders/[id]">) {
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
       <div className="mb-6 flex items-center gap-3">
-        <h1 className="text-2xl font-semibold">Photoshoot</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Photoshoot</h1>
         <StatusBadge status={order.status} />
       </div>
-      {working && <p className="mb-6 text-neutral-600">Your images are being generated. They appear here as they finish.</p>}
+      {working && <p className="mb-6 flex items-center gap-2 text-muted"><span className="size-2 animate-pulse rounded-full bg-brand-500" />Your images are being generated. They appear here as they finish.</p>}
       {order.status === "needs_attention" && (
-        <p className="mb-6 text-amber-700">We couldn&apos;t generate these images. Your credits have been refunded.</p>
+        <p className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">We couldn&apos;t generate these images. Your credits have been refunded.</p>
       )}
       {order.status === "delivered" && (
-        <p className="mb-6 text-sm text-neutral-600">
+        <p className="mb-6 text-sm text-muted">
           Approve the images you like, or ask for a redo (2 free per image).
           {order.shareToken && (
             <>
@@ -41,23 +41,23 @@ async function OrderPageContent(props: PageProps<"/orders/[id]">) {
           )}
         </p>
       )}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
         {images.map((img) => (
-          <figure key={img.generationId} className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
+          <figure key={img.generationId} className="card overflow-hidden">
             <a href={img.url} target="_blank" rel="noreferrer">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img.url} alt="Generated product photo" className="aspect-[2/3] w-full object-cover" />
             </a>
-            <figcaption className="flex items-center justify-end gap-2 p-2 text-sm">
+            <figcaption className="flex items-center justify-end gap-2 p-3 text-sm">
               {img.decision === "approve" ? (
-                <span className="font-medium text-green-700">Approved</span>
+                <span className="font-medium text-emerald-700">Approved</span>
               ) : (
                 <>
                   <form action={reviewImage.bind(null, img.generationId, "reject")}>
-                    <button className="rounded border border-neutral-300 px-3 py-1">Redo</button>
+                    <button className="btn-secondary px-4 py-1.5">Redo</button>
                   </form>
                   <form action={reviewImage.bind(null, img.generationId, "approve")}>
-                    <button className="rounded bg-neutral-900 px-3 py-1 text-white">Approve</button>
+                    <button className="btn-primary px-4 py-1.5">Approve</button>
                   </form>
                 </>
               )}

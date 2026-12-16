@@ -14,10 +14,10 @@ async function SharePageContent(props: PageProps<"/share/[token]">) {
   const images = await orderImages(order.id);
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="mb-6 text-2xl font-semibold">Photoshoot</h1>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Photoshoot</h1>
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
         {images.map((img) => (
-          <a key={img.generationId} href={img.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg bg-white">
+          <a key={img.generationId} href={img.url} target="_blank" rel="noreferrer" className="card block overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img.url} alt="Product photo" className="aspect-[2/3] w-full object-cover" />
           </a>

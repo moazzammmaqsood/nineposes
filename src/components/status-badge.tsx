@@ -10,9 +10,9 @@ const LABELS: Record<string, string> = {
 export function StatusBadge({ status }: { status: string }) {
   const tone =
     status === "delivered"
-      ? "bg-green-100 text-green-800"
+      ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
       : status === "needs_attention"
-        ? "bg-amber-100 text-amber-800"
-        : "bg-neutral-200 text-neutral-700";
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${tone}`}>{LABELS[status] ?? status}</span>;
+        ? "bg-amber-50 text-amber-700 ring-amber-200"
+        : "bg-brand-50 text-brand-700 ring-brand-200";
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${tone}`}>{LABELS[status] ?? status}</span>;
 }
