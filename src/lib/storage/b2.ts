@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /**
@@ -59,6 +59,10 @@ export async function copyUrlToStorage(url: string, key: string) {
   return key;
 }
 
+export async function deleteObject(key: string) {
+  await client().send(new DeleteObjectCommand({ Bucket: bucket(), Key: key }));
+}
+
 /** Store a provider result (URL or bytes) in B2 under the given key. */
 export async function saveResult(result: { outputUrl: string } | { bytes: Uint8Array; mimeType: string }, key: string) {
   if ("outputUrl" in result) return copyUrlToStorage(result.outputUrl, key);
@@ -68,7 +72,8 @@ export async function saveResult(result: { outputUrl: string } | { bytes: Uint8A
 export const keys = {
   raw: (orgId: string, orderId: string, file: string) => `orgs/${orgId}/orders/${orderId}/raw/${file}`,
   clean: (orgId: string, garmentId: string) => `orgs/${orgId}/garments/${garmentId}/clean.png`,
+  preview: (orgId: string, garmentId: string, generationId: string) => `orgs/${orgId}/garments/${garmentId}/preview/${generationId}.jpg`,
   output: (orgId: string, garmentId: string, generationId: string, ext = "png") =>
     `orgs/${orgId}/garments/${garmentId}/out/${generationId}.${ext}`,
-  roster: (modelId: string, file: string) => `roster/${modelId}/${file}`,
+  model: (modelId: string, file: string) => `models/${modelId}/${file}`,
 };

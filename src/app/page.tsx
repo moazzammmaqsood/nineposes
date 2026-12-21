@@ -4,12 +4,12 @@ import { Logo } from "@/components/logo";
 
 const STEPS = [
   { n: "01", title: "Snap your garment", body: "Any phone photo works. Flat on a bed, on a hanger, crumpled background, it's fine." },
-  { n: "02", title: "Pick your models", body: "Choose from our fixed roster of AI models. The same faces appear across your whole catalogue." },
+  { n: "02", title: "Pick real models", body: "Choose from real people who have signed up to model for brands. The same faces appear across your whole catalogue." },
   { n: "03", title: "Approve or redo", body: "Studio-quality photos land in your gallery in minutes. Keep what you like, redo the rest for free." },
 ];
 
 const FEATURES = [
-  { title: "Consistent faces", body: "Every product is shot on the same saved model photos, so your store looks like one real photoshoot." },
+  { title: "Real, consenting models", body: "Every model is identity-checked, signs a likeness licence and sets their own limits. Every image is marked as AI-generated." },
   { title: "True to the garment", body: "Colour, print, logo and fit are copied from your photo. Each image is checked automatically." },
   { title: "Any scene", body: "Clean studio by default, or describe a street, beach or café and we place the model there." },
   { title: "Pay per photo", body: "One credit is one finished image. Images we can't generate are refunded automatically." },
@@ -34,8 +34,8 @@ export default function Home() {
             From phone photo to <span className="text-brand-500">studio shoot</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted">
-            Upload simple pictures of your garments. Get back professional on-model photos, worn by the same AI models
-            across your entire catalogue.
+            Upload simple pictures of your garments. Get back professional photos on real models, who are paid for every
+            image you keep.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Link href="/orders/new" className="btn-primary px-6 py-3 text-base">Start a photoshoot</Link>
@@ -91,12 +91,14 @@ export default function Home() {
       <section id="models" className="mx-auto max-w-6xl px-6 py-24">
         <div className="grid items-center gap-12 md:grid-cols-2">
           <div>
-            <span className="eyebrow">The roster</span>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">The same faces on every product</h2>
+            <span className="eyebrow">For models</span>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">Model from home. Get paid for every photo.</h2>
             <p className="mt-4 text-muted">
-              Our models are created once and saved. Every garment you upload is dressed onto those saved photos, so a
-              customer browsing your store sees one consistent cast, not a different stranger per product.
+              Upload nine photos once. Brands pick you for their products and you earn a share of every image they keep. You
+              choose what you&apos;re comfortable wearing, from modest and traditional only to everything, and you review every
+              image of you before brands can use it.
             </p>
+            <Link href="/models/join" className="btn-primary mt-6">Become a model</Link>
           </div>
           <div className="grid grid-cols-4 gap-3">
             {ROSTER.map((r, i) => (

@@ -32,7 +32,8 @@ async function OrderPageContent(props: PageProps<"/orders/[id]">) {
       )}
       {order.status === "delivered" && (
         <p className="mb-6 text-sm text-muted">
-          Approve the images you like, or ask for a redo (2 free per image).
+          Approve the images you like, or ask for a redo (2 free per image). Each model has 24 hours to review images of
+          themselves; until then you see a watermarked preview.
           {order.shareToken && (
             <>
               {" "}
@@ -44,12 +45,32 @@ async function OrderPageContent(props: PageProps<"/orders/[id]">) {
       <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
         {images.map((img) => (
           <figure key={img.generationId} className="card overflow-hidden">
-            <a href={img.url} target="_blank" rel="noreferrer">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img.url} alt="Generated product photo" className="aspect-[2/3] w-full object-cover" />
-            </a>
+            <div className="relative">
+              {img.url ? (
+                img.access === "unlocked" ? (
+                  <a href={img.url} target="_blank" rel="noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={img.url} alt="Generated product photo" className="aspect-[2/3] w-full object-cover" />
+                  </a>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={img.url} alt="Preview awaiting model approval" className="aspect-[2/3] w-full object-cover" />
+                )
+              ) : (
+                <div className="grid aspect-[2/3] place-items-center bg-neutral-100 p-6 text-center text-sm text-muted">
+                  The model declined this image. Its credit has been refunded.
+                </div>
+              )}
+              {img.access === "awaiting_model" && (
+                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-brand-700 shadow-sm">
+                  Awaiting model · unlocks {img.unlockAt ? formatUnlock(img.unlockAt) : "soon"}
+                </span>
+              )}
+            </div>
             <figcaption className="flex items-center justify-end gap-2 p-3 text-sm">
-              {img.decision === "approve" ? (
+              {img.access === "declined" ? (
+                <span className="text-muted">Declined by model</span>
+              ) : img.decision === "approve" ? (
                 <span className="font-medium text-emerald-700">Approved</span>
               ) : (
                 <>
@@ -75,4 +96,8 @@ export default function OrderPage(props: PageProps<"/orders/[id]">) {
       <OrderPageContent {...props} />
     </Suspense>
   );
+}
+
+function formatUnlock(d: Date) {
+  return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
 }

@@ -10,7 +10,7 @@ export function SiteHeader() {
         </Link>
         <nav className="hidden items-center gap-8 text-sm text-muted md:flex">
           <Link href="/#how" className="hover:text-ink">How it works</Link>
-          <Link href="/#models" className="hover:text-ink">Models</Link>
+          <Link href="/#models" className="hover:text-ink">For models</Link>
           <Link href="/#features" className="hover:text-ink">Features</Link>
         </nav>
         <div className="flex items-center gap-2">

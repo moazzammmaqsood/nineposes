@@ -2,12 +2,14 @@ import { task, logger } from "@trigger.dev/sdk";
 import { eq, sql } from "drizzle-orm";
 import { db, t } from "@/lib/db";
 import { providers } from "@/lib/ai";
+import { classifyGarment } from "@/lib/ai/classify";
 import { keys, presignDownload, saveResult } from "@/lib/storage/b2";
 import { processGarment } from "./process-garment";
 
 /**
- * Runs one submitted order: cleans each garment photo once, then fans out a
- * process-garment job per garment and chosen model shot, and waits for all.
+ * Runs one submitted order: checks what each garment is (so model comfort limits
+ * can be respected), optionally cleans it, then fans out a process-garment job per
+ * garment and chosen model shot, and waits for all of them.
  */
 export const processOrder = task({
   id: "process-order",
@@ -18,7 +20,15 @@ export const processOrder = task({
 
     const garments = await db().select().from(t.garments).where(eq(t.garments.orderId, orderId));
 
-    // 1. Clean every garment photo once (only if a cleanup provider is configured).
+    // 1. Classify every garment's coverage and type once.
+    for (const g of garments) {
+      if (g.classification) continue;
+      const classification = await classifyGarment(await presignDownload(g.rawImageKey));
+      await db().update(t.garments).set({ classification }).where(eq(t.garments.id, g.id));
+      logger.info("Garment classified", { garmentId: g.id, ...classification });
+    }
+
+    // 2. Optional background cleanup (only if a cleanup provider is configured).
     const cleaner = providers.cleaner;
     for (const g of cleaner ? garments : []) {
       if (g.cleanImageKey) continue;
@@ -35,23 +45,19 @@ export const processOrder = task({
           .set({ status: "succeeded", outputKey: cleanKey, costUsd: result.costUsd.toFixed(4), providerJobId: result.providerJobId })
           .where(eq(t.generations.id, gen.id));
       } catch (err) {
-        // Fall back to the raw photo; try-on models handle backgrounds reasonably well.
         logger.warn("Cleanup failed, using raw photo", { garmentId: g.id, err: String(err) });
-        await db()
-          .update(t.generations)
-          .set({ status: "failed", error: String(err) })
-          .where(eq(t.generations.id, gen.id));
+        await db().update(t.generations).set({ status: "failed", error: String(err) }).where(eq(t.generations.id, gen.id));
       }
     }
 
-    // 2. One job per garment x model shot.
+    // 3. One job per garment x model shot.
     const items = garments.flatMap((g) =>
       order.modelShotIds.map((modelShotId) => ({ payload: { garmentId: g.id, modelShotId, orderId } })),
     );
     const results = await processGarment.batchTriggerAndWait(items);
     const flagged = results.runs.filter((r) => !r.ok || r.output?.flagged).length;
 
-    // Images that failed every retry are refunded.
+    // Images that failed every retry, or that a model's limits don't allow, are refunded.
     if (flagged > 0) {
       const refund = flagged * (order.highRes ? 2 : 1);
       await db()
@@ -60,7 +66,7 @@ export const processOrder = task({
         .where(eq(t.organizations.id, order.orgId));
       await db()
         .insert(t.creditLedger)
-        .values({ orgId: order.orgId, change: refund, reason: `refund: ${flagged} failed images, order ${order.id}` });
+        .values({ orgId: order.orgId, change: refund, reason: `refund: ${flagged} images not generated, order ${order.id}` });
     }
 
     // No staff review: results go straight to the customer, who can approve or redo each image.

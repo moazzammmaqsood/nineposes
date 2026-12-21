@@ -11,8 +11,7 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "trigger:dev": "trigger dev",
-    "trigger:deploy": "trigger deploy",
-    "roster": "tsx --env-file=.env.local scripts/build-roster.ts"
+    "trigger:deploy": "trigger deploy"
   },
   "dependencies": {
     "@aws-sdk/client-rekognition": "^3.1191.0",
@@ -26,6 +25,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

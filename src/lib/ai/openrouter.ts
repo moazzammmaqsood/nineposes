@@ -93,7 +93,7 @@ const CATEGORY_WORDS = {
  */
 export const openRouterTryOn: TryOnProvider = {
   name: `openrouter:${MODEL}`,
-  tryOn: ({ garmentUrl, modelShotUrl, category, quality }) =>
+  tryOn: ({ garmentUrl, modelShotUrl, category, quality, styling }) =>
     generateImage({
       prompt:
         `Dress the person from the first image in the ${CATEGORY_WORDS[category]} shown in the second image. ` +
@@ -101,7 +101,8 @@ export const openRouterTryOn: TryOnProvider = {
         "Reproduce the garment exactly: same colour, fabric, pattern, print, logo, text, stitching and length. Fit it naturally to the body with realistic drape. " +
         "Keep everything else from the first image identical: the same face, hair, skin tone, body, pose, background and lighting. " +
         "Replace only the clothing the garment covers. Photorealistic fashion e-commerce photo, sharp focus." +
-        (quality === "max" ? " Take extra care that every printed detail and letter on the garment is copied exactly." : ""),
+        (quality === "max" ? " Take extra care that every printed detail and letter on the garment is copied exactly." : "") +
+        (styling ?? ""),
       references: [modelShotUrl, garmentUrl],
     }),
 };

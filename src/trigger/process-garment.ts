@@ -1,7 +1,9 @@
 import { task, queue, logger } from "@trigger.dev/sdk";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db, t } from "@/lib/db";
 import { providers, FACE_MATCH_THRESHOLD, MAX_ATTEMPTS } from "@/lib/ai";
+import { makeWatermarkedPreview, MODEL_REVIEW_HOURS } from "@/lib/preview";
+import { isAllowed, stylingFor, type ComfortLimits, type GarmentKind } from "@/lib/comfort";
 import { getObjectBytes, keys, presignDownload, putObject, saveResult } from "@/lib/storage/b2";
 
 // Keeps provider concurrency and spend predictable.
@@ -20,11 +22,46 @@ export const processGarment = task({
     const [shot] = await db().select().from(t.modelShots).where(eq(t.modelShots.id, modelShotId));
     const [order] = await db().select().from(t.orders).where(eq(t.orders.id, orderId));
     if (!g || !shot || !order) throw new Error("Garment, model shot or order missing");
-    const [model] = await db().select().from(t.rosterModels).where(eq(t.rosterModels.id, shot.rosterModelId));
+    const [model] = await db().select().from(t.models).where(eq(t.models.id, shot.modelId));
+    if (!model) throw new Error("Model missing");
+
+    // The model's comfort limits are checked again here, right before generating.
+    const limits: ComfortLimits = { maxCoverage: model.maxCoverage, refusedKinds: model.refusedKinds as GarmentKind[] };
+    const check =
+      model.status !== "live"
+        ? { ok: false, why: `Model is ${model.status}` }
+        : isAllowed(limits, g.classification as Parameters<typeof isAllowed>[1]);
+    if (!check.ok) {
+      await db().insert(t.generations).values({
+        garmentId,
+        modelShotId,
+        step: "tryon",
+        provider: "comfort-check",
+        status: "blocked",
+        error: check.why,
+      });
+      logger.info("Blocked by model comfort limits", { garmentId, modelId: model.id, why: check.why });
+      return { generationId: null, flagged: true };
+    }
+
+    // Earlier objections from the model for this garment and pose are fed back into the prompt.
+    const pairGens = await db()
+      .select({ id: t.generations.id })
+      .from(t.generations)
+      .where(and(eq(t.generations.garmentId, garmentId), eq(t.generations.modelShotId, modelShotId)));
+    const objections = pairGens.length
+      ? await db()
+          .select({ reason: t.modelReports.reason })
+          .from(t.modelReports)
+          .where(inArray(t.modelReports.generationId, pairGens.map((x) => x.id)))
+      : [];
+    const feedback = objections.length
+      ? ` The model objected to earlier versions of this image. Fix these points: ${objections.map((o) => `"${o.reason}"`).join("; ")}.`
+      : "";
 
     const garmentUrl = await presignDownload(g.cleanImageKey ?? g.rawImageKey);
     const shotUrl = await presignDownload(shot.imageKey);
-    const faceRef = model?.faceRefKey ? await getObjectBytes(model.faceRefKey) : null;
+    const faceRef = model.selfieKey ? await getObjectBytes(model.selfieKey) : null;
 
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       const quality = attempt >= 2 ? "max" : "standard";
@@ -41,6 +78,7 @@ export const processGarment = task({
           category: g.category,
           quality,
           seed: 42 + attempt,
+          styling: stylingFor(limits) + feedback,
         });
         let outputKey = await saveResult(tryOn, keys.output(g.orgId, garmentId, gen.id));
         let cost = tryOn.costUsd;
@@ -48,8 +86,8 @@ export const processGarment = task({
         if (order.scenePrompt) {
           const scene = await providers.sceneEditor.editScene({
             imageUrl: await presignDownload(outputKey),
-            referenceUrls: model?.faceRefKey ? [await presignDownload(model.faceRefKey)] : [],
-            prompt: order.scenePrompt,
+            referenceUrls: model.selfieKey ? [await presignDownload(model.selfieKey)] : [],
+            prompt: order.scenePrompt + stylingFor(limits),
           });
           outputKey = await putObject(keys.output(g.orgId, garmentId, `${gen.id}-scene`), scene.bytes, scene.mimeType);
           cost += scene.costUsd;
@@ -66,9 +104,26 @@ export const processGarment = task({
         }
 
         const passed = faceScore === null || faceScore >= FACE_MATCH_THRESHOLD;
+
+        // Brands only see a watermarked preview until the model approves or the review window ends.
+        let previewKey: string | null = null;
+        if (passed) {
+          previewKey = await putObject(
+            keys.preview(g.orgId, garmentId, gen.id),
+            await makeWatermarkedPreview(await getObjectBytes(outputKey)),
+            "image/jpeg",
+          );
+        }
         await db()
           .update(t.generations)
           .set({
+            ...(passed
+              ? {
+                  previewKey,
+                  modelDecision: "pending" as const,
+                  unlockAt: new Date(Date.now() + MODEL_REVIEW_HOURS * 3600_000),
+                }
+              : {}),
             status: passed ? "succeeded" : "rejected",
             outputKey,
             costUsd: cost.toFixed(4),
@@ -80,6 +135,7 @@ export const processGarment = task({
 
         if (passed) {
           await markFinal(garmentId, modelShotId, gen.id);
+          // TODO: notify the model by email that a new image is waiting for their review.
           return { generationId: gen.id, flagged: false };
         }
       } catch (err) {

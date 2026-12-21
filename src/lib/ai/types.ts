@@ -22,6 +22,8 @@ export interface TryOnProvider {
     category: "auto" | "tops" | "bottoms" | "one-pieces";
     quality: "standard" | "max";
     seed?: number;
+    /** Extra styling instructions, e.g. to respect a model's modesty limit. */
+    styling?: string;
   }): Promise<ProviderResult>;
 }
 

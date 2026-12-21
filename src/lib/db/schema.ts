@@ -12,9 +12,20 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 
-export const userRole = pgEnum("user_role", ["owner", "member", "admin"]);
-export const rosterStatus = pgEnum("roster_status", ["draft", "approved"]);
-export const pose = pgEnum("pose", ["front", "side", "back", "close_up"]);
+export const userRole = pgEnum("user_role", ["owner", "member", "admin", "model"]);
+export const modelStatus = pgEnum("model_status", ["draft", "pending_verification", "live", "paused", "withdrawn"]);
+export const pose = pgEnum("pose", [
+  "front",
+  "three_quarter_left",
+  "three_quarter_right",
+  "side_left",
+  "side_right",
+  "back",
+  "close_up",
+  "seated",
+  "walking",
+]);
+export const coverage = pgEnum("coverage", ["modest", "standard", "revealing"]);
 export const orderStatus = pgEnum("order_status", [
   "draft",
   "submitted",
@@ -25,8 +36,9 @@ export const orderStatus = pgEnum("order_status", [
 ]);
 export const garmentCategory = pgEnum("garment_category", ["tops", "bottoms", "one-pieces", "auto"]);
 export const generationStep = pgEnum("generation_step", ["cleanup", "tryon", "scene", "upscale", "face_check"]);
-export const generationStatus = pgEnum("generation_status", ["running", "succeeded", "failed", "rejected"]);
+export const generationStatus = pgEnum("generation_status", ["running", "succeeded", "failed", "rejected", "blocked"]);
 export const reviewDecision = pgEnum("review_decision", ["approve", "reject"]);
+export const modelDecision = pgEnum("model_decision", ["pending", "approved", "objected"]);
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -51,27 +63,54 @@ export const users = pgTable("users", {
   ...timestamps,
 });
 
-/** The fixed AI models. */
-export const rosterModels = pgTable("roster_models", {
+/** A real person who has registered as a model. */
+export const models = pgTable("models", {
   id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
+  userId: uuid("user_id").notNull().unique().references(() => users.id),
+  displayName: text("display_name").notNull(),
   gender: text("gender").notNull(),
   ageRange: text("age_range").notNull(),
   bodyType: text("body_type").notNull(),
-  description: text("description").notNull().default(""),
-  faceRefKey: text("face_ref_key"),
-  status: rosterStatus("status").notNull().default("draft"),
+  bio: text("bio").notNull().default(""),
+  status: modelStatus("status").notNull().default("draft"),
+  /** Live selfie used for the identity check and as the face reference. */
+  selfieKey: text("selfie_key"),
+  verificationScore: real("verification_score"),
+  /** Comfort limits: the most revealing coverage they accept, and garment types they refuse. */
+  maxCoverage: coverage("max_coverage").notNull().default("modest"),
+  refusedKinds: text("refused_kinds").array().notNull().default([]),
+  basePrice: integer("base_price").notNull().default(2),
+  currentPrice: integer("current_price").notNull().default(2),
   ...timestamps,
 });
 
-/** Approved base photos that every try-on starts from. */
+/** The nine poses each model uploads; every try-on starts from one of these. */
 export const modelShots = pgTable("model_shots", {
   id: uuid("id").primaryKey().defaultRandom(),
-  rosterModelId: uuid("roster_model_id").notNull().references(() => rosterModels.id),
+  modelId: uuid("model_id").notNull().references(() => models.id),
   pose: pose("pose").notNull(),
-  background: text("background").notNull().default("studio white"),
   imageKey: text("image_key").notNull(),
   active: boolean("active").notNull().default(true),
+  ...timestamps,
+});
+
+/** Every licence a model signed, kept forever as proof of consent. */
+export const consentRecords = pgTable("consent_records", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  modelId: uuid("model_id").notNull().references(() => models.id),
+  licenceVersion: text("licence_version").notNull(),
+  signedName: text("signed_name").notNull(),
+  ip: text("ip"),
+  signedAt: timestamp("signed_at", { withTimezone: true }).notNull().defaultNow(),
+  withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+});
+
+/** A model objecting to an image of themselves, with their reason. */
+export const modelReports = pgTable("model_reports", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  modelId: uuid("model_id").notNull().references(() => models.id),
+  generationId: uuid("generation_id").notNull().references(() => generations.id),
+  reason: text("reason").notNull(),
   ...timestamps,
 });
 
@@ -106,6 +145,8 @@ export const garments = pgTable(
     category: garmentCategory("category").notNull().default("auto"),
     rawImageKey: text("raw_image_key").notNull(),
     cleanImageKey: text("clean_image_key"),
+    /** Coverage and type from the automatic garment check, used to respect model comfort limits. */
+    classification: jsonb("classification").$type<{ coverage: "modest" | "standard" | "revealing"; kind: string; reason: string }>(),
     /** Free-form product details: SKU, fabric, colour, care, brand-specific fields. */
     attributes: jsonb("attributes").$type<Record<string, unknown>>().notNull().default({}),
     ...timestamps,
@@ -131,6 +172,12 @@ export const generations = pgTable(
     error: text("error"),
     /** True on the image a reviewer should look at for this garment and shot. */
     isFinal: boolean("is_final").notNull().default(false),
+    /** Small watermarked copy brands see until the image is unlocked. */
+    previewKey: text("preview_key"),
+    /** The model's say: brands can use the image once approved, or once unlockAt passes with no objection. */
+    modelDecision: modelDecision("model_decision"),
+    modelDecisionAt: timestamp("model_decision_at", { withTimezone: true }),
+    unlockAt: timestamp("unlock_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [index("generations_garment_idx").on(t.garmentId)],

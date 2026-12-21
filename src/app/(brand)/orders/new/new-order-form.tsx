@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export type ShotOption = { id: string; label: string; imageUrl: string };
+export type ShotOption = { id: string; pose: string; order: number; imageUrl: string };
+export type ModelOption = { id: string; name: string; details: string; comfort: string; price: number; shots: ShotOption[] };
 type Category = "auto" | "tops" | "bottoms" | "one-pieces";
 
-export function NewOrderForm({ shots }: { shots: ShotOption[] }) {
+export function NewOrderForm({ models }: { models: ModelOption[] }) {
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
@@ -51,19 +52,31 @@ export function NewOrderForm({ shots }: { shots: ShotOption[] }) {
   return (
     <div className="flex flex-col gap-6">
       <section className="card p-6">
-        <h2 className="mb-4 flex items-center gap-3 font-semibold"><Step n={1} /> Pick models</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {shots.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => toggle(s.id)}
-              className={`overflow-hidden rounded-xl bg-white text-left ring-2 transition ${selected.includes(s.id) ? "ring-brand-500" : "ring-line hover:ring-brand-200"}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.imageUrl} alt={s.label} className="aspect-[3/4] w-full object-cover" />
-              <span className="block px-3 py-2 text-sm">{s.label}</span>
-            </button>
+        <h2 className="mb-4 flex items-center gap-3 font-semibold"><Step n={1} /> Pick models and poses</h2>
+        <div className="flex flex-col gap-6">
+          {models.map((m) => (
+            <div key={m.id}>
+              <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-medium">{m.name}</span>
+                <span className="text-sm text-muted">{m.details}</span>
+                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700">{m.comfort}</span>
+                <span className="ml-auto text-sm text-muted">{m.price} credits per image</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-9">
+                {m.shots.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => toggle(s.id)}
+                    className={`overflow-hidden rounded-lg bg-white text-left ring-2 transition ${selected.includes(s.id) ? "ring-brand-500" : "ring-line hover:ring-brand-200"}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={s.imageUrl} alt={`${m.name}, ${s.pose}`} className="aspect-[3/4] w-full object-cover" />
+                    <span className="block truncate px-1.5 py-1 text-[11px]">{s.pose}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </section>

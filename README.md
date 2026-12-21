@@ -6,21 +6,29 @@ Brands upload simple garment photos and get back studio photos worn by a fixed r
 
 ## How it works
 
-1. A brand picks models, uploads photos straight to Backblaze through one-time links, and submits (credits are reserved).
-2. `process-order` (Trigger.dev) runs `process-garment` for each garment × model shot, 6 at a time.
-3. `process-garment` asks Nano Banana Pro (through OpenRouter) to dress the saved model shot in the garment, optionally re-stages it in a new scene, checks the face against the model's reference, and retries up to 3 times. Set `TRYON_PROVIDER=fashn` to use FASHN's dedicated try-on instead.
-4. There is no staff review. When the jobs finish, the order is delivered automatically and images that failed every retry are refunded. The brand approves each image or asks for a redo (2 free per image), and gets a share link.
+**Models**
+1. A person signs up at `/models/join`: profile, comfort limits (modest and traditional only, everyday, or everything; plus garment types they refuse), nine poses, a live selfie and the likeness licence.
+2. The selfie is face-matched against their photos. If it matches they go live; otherwise they stay hidden until they re-upload.
+3. In the portal at `/model` they review every image of themselves, approve it or say what's wrong, change their limits, pause, or leave (photos deleted).
+
+**Brands**
+1. A brand picks live models and poses, uploads garment photos straight to Backblaze, and submits (credits are reserved).
+2. `process-order` (Trigger.dev) classifies each garment's coverage and type with a vision model, then runs `process-garment` for each garment × pose, 6 at a time.
+3. `process-garment` re-checks the model's limits (outside them = blocked and refunded), dresses the model's pose in the garment with Nano Banana Pro via OpenRouter, styles the rest of the outfit to the model's limit, checks the face, and retries up to 3 times.
+4. The brand sees a watermarked preview. The image unlocks when the model approves, or after 24 hours with no objection.
+5. If the model objects, their note is fed into a new image, which gets a fresh 24 hours. After 3 objections the brand is refunded for that image.
+6. The brand approves each unlocked image or asks for a redo (2 free per image) and gets a share link.
 
 ## Setup
 
-1. Create accounts (EU / Frankfurt region where offered): Vercel, Neon, Backblaze B2 (private bucket), Descope, Trigger.dev, OpenRouter.
-2. `cp .env.example .env.local` and fill it in.
+1. Create accounts (EU / Frankfurt region where offered): Vercel, Neon, Backblaze B2 (private bucket), Descope, Trigger.dev, OpenRouter. For the identity check, an AWS account for Rekognition.
+2. `cp .env.example .env.local` and fill it in. **Set `FACE_CHECK=rekognition` before any real model signs up**; without it every selfie passes.
 3. `npm install`
 4. `npm run db:push` creates the tables in Neon.
 5. In Backblaze, add a CORS rule on the bucket allowing `PUT` from your site's domain (and `http://localhost:3000`).
 6. In Descope, make sure the `sign-up-or-in` flow exists and add your domain to approved domains.
-7. Build the first models: `npm run roster -- "Lena" female "25-30" slim "Scandinavian woman, shoulder-length blonde hair"`. Check the images in B2, then approve: `UPDATE roster_models SET status = 'approved' WHERE name = 'Lena';`
-8. Give your account credits for testing: `UPDATE organizations SET credit_balance = 50;`
+7. Sign up as a test model at `/models/join` with your own photos.
+8. Give a brand account credits for testing: `UPDATE organizations SET credit_balance = 50;`
 9. Run locally: `npm run dev` and, in a second terminal, `npm run trigger:dev`.
 
 ## Deploy
@@ -35,11 +43,13 @@ Brands upload simple garment photos and get back studio photos worn by a fixed r
 | `npm run dev` | Local website |
 | `npm run trigger:dev` | Runs the background jobs locally |
 | `npm run db:push` | Syncs the schema to the database |
-| `npm run roster` | Creates a new AI model and its base shots |
 | `npm run typecheck` / `npm run lint` / `npm run build` | Checks |
 
 ## Not built yet
 
 - Delivery emails (pick a provider; see the TODO in `src/trigger/process-order.ts`)
 - Buying credits (Stripe)
+- Model earnings, payouts (Stripe Connect) and demand-based pricing
+- Email alerts to models when an image is waiting for review
+- Offering the brand a different model after 3 objections (today it's a refund)
 - Inventory (the `garments.attributes` column is the starting point)
