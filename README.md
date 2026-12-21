@@ -1,4 +1,4 @@
-# PortfolAI
+# NinePoses
 
 Brands upload simple garment photos and get back studio photos worn by a fixed roster of AI models.
 

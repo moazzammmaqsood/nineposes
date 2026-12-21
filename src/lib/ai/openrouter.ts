@@ -33,7 +33,7 @@ export async function generateImage(input: {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
-      "X-Title": "PortfolAI",
+      "X-Title": "NinePoses",
     },
     body: JSON.stringify({
       model: MODEL,

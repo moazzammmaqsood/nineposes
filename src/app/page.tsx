@@ -134,7 +134,7 @@ export default function Home() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-10 text-sm text-muted md:flex-row md:items-center">
           <Logo />
-          <p>© 2026 PortfolAI</p>
+          <p>© 2026 NinePoses</p>
         </div>
       </footer>
     </main>

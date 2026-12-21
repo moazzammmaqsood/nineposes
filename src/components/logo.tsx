@@ -6,7 +6,7 @@ export function Logo() {
           <path d="M7 3.5 10 5l3-1.5 3.5 2.5-1.8 3-1.7-.8V16H7V8.2l-1.7.8-1.8-3z" strokeLinejoin="round" />
         </svg>
       </span>
-      PortfolAI
+      NinePoses
     </span>
   );
 }

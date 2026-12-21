@@ -8,7 +8,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "PortfolAI: AI apparel photoshoots",
+  title: "NinePoses: AI apparel photoshoots",
   description: "Turn simple garment photos into studio photoshoots on consistent AI models.",
 };
 
