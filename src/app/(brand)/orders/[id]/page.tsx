@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
@@ -37,7 +38,7 @@ async function OrderPageContent(props: PageProps<"/orders/[id]">) {
           {order.shareToken && (
             <>
               {" "}
-              Share link: <code>/share/{order.shareToken}</code>
+              Share link: <code>{`${SITE_URL}/share/${order.shareToken}`}</code>
             </>
           )}
         </p>

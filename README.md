@@ -25,16 +25,20 @@ Brands upload simple garment photos and get back studio photos worn by a fixed r
 2. `cp .env.example .env.local` and fill it in. **Set `FACE_CHECK=rekognition` before any real model signs up**; without it every selfie passes.
 3. `npm install`
 4. `npm run db:push` creates the tables in Neon.
-5. In Backblaze, add a CORS rule on the bucket allowing `PUT` from your site's domain (and `http://localhost:3000`).
+5. In Backblaze, add a CORS rule on the bucket allowing `PUT` from `https://nineposes.com` (and `http://localhost:3000`).
 6. In Descope, make sure the `sign-up-or-in` flow exists and add your domain to approved domains.
 7. Sign up as a test model at `/models/join` with your own photos.
 8. Give a brand account credits for testing: `UPDATE organizations SET credit_balance = 50;`
 9. Run locally: `npm run dev` and, in a second terminal, `npm run trigger:dev`.
 
-## Deploy
+## Deploy to nineposes.com
 
-- **Vercel:** import the GitHub repo and add every variable from `.env.example`.
-- **Trigger.dev:** `npm run trigger:deploy`, and add the same variables in the Trigger.dev dashboard (the jobs run there, not on Vercel).
+1. **Vercel:** import the GitHub repo and add every variable from `.env.example`, with `NEXT_PUBLIC_SITE_URL=https://nineposes.com`.
+2. **Domain:** in Vercel, Project → Settings → Domains, add `nineposes.com` and `www.nineposes.com` (redirect www to the bare domain). Vercel shows the DNS records to add at your registrar, usually an `A` record for `@` and a `CNAME` for `www`.
+3. **Descope:** add `nineposes.com` to Approved Domains and `https://nineposes.com/sign-in` as a redirect URL.
+4. **Backblaze:** add `https://nineposes.com` to the bucket's CORS rule for `PUT`.
+5. **Trigger.dev:** `npm run trigger:deploy`, and add the same variables in the Trigger.dev dashboard (the jobs run there, not on Vercel).
+6. **Email (later):** when an email service is chosen, verify `nineposes.com` there (SPF and DKIM records) so alerts come from `@nineposes.com`.
 
 ## Scripts
 
