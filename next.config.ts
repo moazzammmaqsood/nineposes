@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  async rewrites() {
+    return [{ source: "/models/demo", destination: "/model-demo.html" }];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

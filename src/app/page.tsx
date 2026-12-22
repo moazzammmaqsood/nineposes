@@ -67,7 +67,10 @@ export default function Home() {
               choose what you&apos;re comfortable wearing, from modest and traditional only to everything, and you review every
               image of you before brands can use it.
             </p>
-            <Link href="/models/join" className="btn-primary mt-6">Become a model</Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/models/join" className="btn-primary">Become a model</Link>
+              <a href="/models/demo" className="btn-secondary">Try the model app</a>
+            </div>
           </div>
           <blockquote className="rounded-3xl bg-brand-50 p-10 md:p-12">
             <p className="text-3xl font-semibold leading-tight tracking-tight text-ink md:text-4xl">

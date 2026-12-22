@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the model app · NinePoses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111114);--ink:light-dark(#121216,#f2f2f5);--muted:light-dark(#62626e,#a3a3b0);--line:light-dark(#e7e7ec,#2a2a31);--soft:light-dark(#f6f6f8,#1a1a1f);--brand:#e11d7a;--brand2:light-dark(#fdeef5,#3a1428);--brandink:light-dark(#b0115d,#ff7ab4);--ok:light-dark(#067a4b,#4ad295);--okbg:light-dark(#e8f7ef,#10301f);--warn:light-dark(#9a5a00,#f5b955);--warnbg:light-dark(#fff5e5,#33250d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.1;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:24px}h3{font-size:17px}
+p{margin:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
+.tag{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.steps span{font-size:13px;padding:4px 10px;border-radius:99px;color:var(--muted);background:var(--soft)}
+.steps span.on{background:var(--brand);color:#fff}.steps span.done{color:var(--brandink);background:var(--brand2)}
+.wrap{max-width:1000px;margin:0 auto}
+main{padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;gap:24px}
+aside{border-left:1px solid var(--line);background:var(--soft);padding:24px;position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-left:0;border-top:1px solid var(--line)}.steps{margin-left:0;width:100%}}
+.muted{color:var(--muted)}.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}.btn.p:hover{filter:brightness(.95)}
+.btn.d{color:#c0262d}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+input[type=text],textarea,select{font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);min-height:44px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.opt{display:flex;gap:12px;padding:16px;border-radius:14px;border:2px solid var(--line);cursor:pointer}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand2)}
+.opt input{accent-color:var(--brand);margin-top:4px}
+.opt b{display:block;font-weight:600}.opt span{font-size:14px;color:var(--muted)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px}
+.chk:has(input:checked){border-color:var(--brand);background:var(--brand2)}
+.chk input{accent-color:var(--brand)}
+.poses{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.slot{aspect-ratio:3/4;border:2px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:8px;cursor:pointer;position:relative;overflow:hidden;font-size:13px;background:var(--soft)}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.slot.has{border-style:solid;border-color:var(--brand)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .lbl{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+.slot .ph{font-weight:600}
+.slot.smp{background:var(--brand2);color:var(--brandink)}
+.pill{display:inline-block;font-size:13px;font-weight:500;border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.b{background:var(--brand2);color:var(--brandink)}.pill.no{background:light-dark(#fdecec,#3a1515);color:light-dark(#b42323,#ff8a8a)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:12px 14px;min-height:44px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);font-weight:500;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--brand)}
+.req{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0;padding:0;overflow:hidden}
+@media(max-width:640px){.req{grid-template-columns:minmax(0,1fr)}}
+.shot{position:relative;background:var(--soft);aspect-ratio:3/4}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot.flip img{transform:scaleX(-1)}
+.shot .try{position:absolute;top:10px;left:10px}
+.wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;transform:rotate(-24deg) scale(1.5)}
+.wm span{color:rgba(255,255,255,.75);font-weight:700;font-size:13px;white-space:nowrap;text-shadow:0 0 4px rgba(0,0,0,.35)}
+.shot.brand img{filter:blur(1.2px) saturate(.9)}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.7);color:#121216;font-weight:600;text-align:center;padding:20px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid #e11d7a33;border-top-color:#e11d7a;animation:s 0.9s linear infinite;margin:0 auto 8px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}*{transition:none!important}}
+.side{padding:20px;display:flex;flex-direction:column;gap:14px}
+.garm{display:flex;gap:12px;align-items:center}
+.garm img{width:64px;height:84px;object-fit:cover;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chips button:hover{border-color:var(--brand)}
+.note{border-left:3px solid var(--brand);padding:6px 10px;background:var(--brand2);border-radius:0 8px 8px 0;font-size:14px}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.hist figure{margin:0}.hist .shot{border-radius:14px;overflow:hidden}
+.hist figcaption{font-size:13px;padding-top:8px}
+.blk{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:32px;align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero img{width:100%;border-radius:20px;aspect-ratio:4/5;object-fit:cover}
+.benefits{display:grid;gap:10px;margin:20px 0;padding:0;list-style:none}
+.benefits li{padding-left:28px;position:relative}.benefits li::before{content:"✓";position:absolute;left:0;color:var(--brand);font-weight:700}
+.verify{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:40px 20px}
+.faces{display:flex;gap:10px}.faces img{width:96px;height:120px;object-fit:cover;border-radius:12px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;width:min(320px,100%)}.bar i{display:block;height:100%;background:var(--brand);width:0;transition:width 1.6s ease}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#121216;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:9;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:8}
+.modal .card{max-width:440px}
+aside h2{font-size:18px;margin-bottom:4px}
+aside dl{margin:12px 0 0;display:grid;gap:10px}
+aside dt{font-size:12px;font-weight:600;color:var(--muted)}
+aside dd{margin:0;font-size:14px}
+aside code,.log code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.todo{margin-top:14px;padding:12px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:14px}
+.todo b{display:block;margin-bottom:4px}
+.todo ul{margin:0;padding-left:18px}
+.log{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.log ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.log li{font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.log li small{display:block;color:var(--muted);margin-top:4px}
+.sample{font-size:13px;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="/" class="logo" style="color:inherit;text-decoration:none"><i>9</i>NinePoses</a>
+  <span class="tag">Demo · nothing is uploaded or saved</span><a class="btn p sm" href="/models/join" style="text-decoration:none">Become a model</a>
+  <nav class="steps" id="steps"></nav>
+</header>
+<div class="wrap">
+  <main id="app"><p>Loading the demo…</p></main>
+</div>
+<div id="layer"></div>
+<script>
+const IMG={garment:"/showcase/garment.webp",face:"/showcase/model-chosen.webp",front:"/showcase/result-front.webp",detail:"/showcase/result-detail.webp"};
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H=3600e3;
+const COVER=[["modest","Modest and traditional only","Long sleeves, covered shoulders and legs, loose fits, traditional dress."],["standard","Everyday clothing","T-shirts, dresses, shorts and fitted clothes. No swimwear or underwear."],["revealing","Everything","Including swimwear and lingerie."]];
+const RANK={modest:0,standard:1,revealing:2};
+const KINDS=[["everyday","Everyday"],["formal","Formal"],["traditional","Traditional"],["activewear","Activewear"],["sleepwear","Sleepwear"],["swimwear","Swimwear"],["lingerie","Lingerie"]];
+const POSES=[["front","Front"],["three_quarter_left","¾ left"],["three_quarter_right","¾ right"],["side_left","Side left"],["side_right","Side right"],["back","Back"],["close_up","Close-up"],["seated","Seated"],["walking","Walking"]];
+const CHIPS=["Neckline too low","Doesn't look like me","Too tight","Pose looks odd","Skin tone is wrong","Hands look wrong"];
+const INCOMING=[
+ {brand:"Coastline",garment:"Bikini set",kind:"swimwear",cov:"revealing"},
+ {brand:"Velvet Room",garment:"Silk slip nightdress",kind:"sleepwear",cov:"revealing"},
+ {brand:"Studio Kova",garment:"Fitted mini dress",kind:"everyday",cov:"standard"},
+ {brand:"Nordwear",garment:"Long wool coat",kind:"formal",cov:"modest"}];
+const FLOW=["welcome","profile","comfort","photos","consent","verify","portal"];
+const STEPNAMES=[["profile","Profile"],["comfort","Comfort"],["photos","Photos"],["consent","Consent"],["portal","Portal"]];
+
+const fresh=()=>({screen:"welcome",profile:{name:"",gender:"",age:"",body:"",bio:""},comfort:{max:"modest",refused:["swimwear","lingerie"]},photos:{},selfie:false,consent:{a:false,b:false,c:false,name:""},status:"live",tab:"review",items:[],history:[],log:[],price:2});
+let S=fresh();
+const uploads={}; // pose -> blob URL, kept out of the snapshot
+
+const log=(call,effect)=>{S.log.unshift({call,effect,at:Date.now()});S.log=S.log.slice(0,30)};
+const go=sc=>{S.screen=sc;render();window.scrollTo({top:0})};
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+const allowed=(g)=>RANK[g.cov]<=RANK[S.comfort.max]&&!S.comfort.refused.includes(g.kind);
+
+function renderSteps(){
+ const i=FLOW.indexOf(S.screen);
+ $("#steps").innerHTML=STEPNAMES.map(([k,n])=>{const j=FLOW.indexOf(k);return `<span class="${j===i||(k==="portal"&&i>=5&&S.screen==="portal")?"on":j<i?"done":""}">${n}</span>`}).join("");
+}
+
+/* ---------- screens ---------- */
+const V={};
+V.welcome=()=>`<section class="hero"><div>
+ <h1>Model from home. Get paid for every photo.</h1>
+ <p class="muted" style="margin-top:14px">Brands pick you for their products. You choose what you'll wear and you check every image of you before they can use it.</p>
+ <ul class="benefits"><li>Upload nine photos once, about 10 minutes</li><li>Set your own limits, like modest and traditional only</li><li>Approve each image, or send it back with a note</li><li>Pause or leave at any time, and your photos are deleted</li></ul>
+ <div class="row"><button class="btn p" data-a="start">Become a model</button><button class="btn" data-a="skip">Skip to reviewing images</button></div>
+ <p class="sample" style="margin-top:14px">This is a demo with sample photos. Any photo you add stays in your browser: nothing is uploaded or saved.</p></div>
+ <img src="${IMG.face}" alt="Sample model portrait"></section>`;
+V.profile=()=>{const p=S.profile;return `<div><h1>About you</h1><p class="muted" style="margin-top:8px">Brands see this on your card.</p></div>
+ <div class="card grid2">
+ <label class="f">Name brands will see<input type="text" id="p-name" value="${esc(p.name)}" placeholder="e.g. Sara K."></label>
+ <label class="f">Gender<select id="p-gender">${["","Woman","Man","Non-binary"].map(o=>`<option ${o===p.gender?"selected":""} value="${o}">${o||"Choose"}</option>`).join("")}</select></label>
+ <label class="f">Age range<select id="p-age">${["","18–24","25–34","35–44","45–54","55+"].map(o=>`<option ${o===p.age?"selected":""} value="${o}">${o||"Choose"}</option>`).join("")}</select></label>
+ <label class="f">Body type<select id="p-body">${["","Slim","Average","Athletic","Curvy","Plus size"].map(o=>`<option ${o===p.body?"selected":""} value="${o}">${o||"Choose"}</option>`).join("")}</select></label>
+ <label class="f" style="grid-column:1/-1">Short bio (optional)<textarea id="p-bio" maxlength="280" placeholder="Height, style, anything brands should know">${esc(p.bio)}</textarea></label>
+ </div>${foot("welcome","Continue","profile-next",!p.name||!p.gender||!p.age)}<p class="sample">Tip: press <button class="btn sm" data-a="fill">Fill with sample</button></p>`};
+V.comfort=()=>`<div><h1>What are you comfortable wearing?</h1><p class="muted" style="margin-top:8px">Garments outside these limits are never made on you. You can change this later.</p></div>
+ <div class="card" style="display:grid;gap:10px">${COVER.map(([k,t,b])=>`<label class="opt"><input type="radio" name="max" value="${k}" ${S.comfort.max===k?"checked":""}><span><b>${t}</b><span>${b}</span></span></label>`).join("")}</div>
+ <div class="card"><h3>Never show me in</h3><div class="checks" style="margin-top:12px">${KINDS.map(([k,n])=>`<label class="chk"><input type="checkbox" name="ref" value="${k}" ${S.comfort.refused.includes(k)?"checked":""}>${n}</label>`).join("")}</div></div>
+ ${foot("profile","Continue","comfort-next")}`;
+V.photos=()=>{const n=POSES.filter(([k])=>S.photos[k]).length;return `<div><h1>Your nine poses</h1><p class="muted" style="margin-top:8px">Plain background, good light, fitted plain clothes. Every image brands order starts from one of these.</p></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><span class="pill ${n===9?"ok":""}">${n} of 9 added</span><button class="btn sm" data-a="sample-photos">Use sample photos</button></div>
+ <div class="poses" style="margin-top:14px">${POSES.map(([k,l])=>slot(k,l)).join("")}</div></div>
+ <div class="card row" style="justify-content:space-between"><div><h3>Live selfie</h3><p class="small muted">Taken now with your camera, to prove the photos are you.</p></div>
+ <div class="slot ${S.selfie?"has":""}" style="width:110px">${S.selfie?`<img src="${uploads.selfie||IMG.face}" alt="Selfie">`:`<span class="ph">Selfie</span><span>Tap to take</span>`}<input type="file" accept="image/*" capture="user" data-pose="selfie" aria-label="Add selfie"></div></div>
+ ${foot("comfort","Continue","photos-next",n<9||!S.selfie)}`};
+function slot(k,l){const v=S.photos[k];const src=v==="upload"?uploads[k]:v&&k==="close_up"?IMG.face:"";
+ const inner=src?`<img src="${src}" alt="${l}"><span class="lbl">${l}</span>`:v?`<span class="ph">✓ ${l}</span><span>Sample photo</span>`:`<span class="ph">${l}</span><span class="muted">Tap to add</span>`;
+ return `<div class="slot ${v?"has":""} ${v&&!src?"smp":""}">${inner}<input type="file" accept="image/*" data-pose="${k}" aria-label="Add ${l} photo"></div>`}
+V.consent=()=>{const c=S.consent;return `<div><h1>Your likeness licence</h1><p class="muted" style="margin-top:8px">Draft summary. A lawyer will write the final text.</p></div>
+ <div class="card" style="display:grid;gap:8px;font-size:15px">
+ <p>• Brands may use AI images of you, made from your photos, to sell the garments they ordered.</p>
+ <p>• You see every image first. It unlocks when you approve, or after 24 hours with no objection.</p>
+ <p>• Nothing is made outside your comfort limits.</p>
+ <p>• You earn a share of every image a brand keeps.</p>
+ <p>• Every image is marked as AI-generated.</p>
+ <p>• You can leave at any time. Your photos are then deleted.</p></div>
+ <div class="card" style="display:grid;gap:8px">
+ ${[["a","I am 18 or older and these photos are of me."],["b","I agree to brands using AI images of me under this licence."],["c","I understand images unlock after 24 hours if I don't object."]].map(([k,t])=>`<label class="chk"><input type="checkbox" id="c-${k}" ${c[k]?"checked":""}>${t}</label>`).join("")}
+ <label class="f" style="margin-top:8px">Type your full name to sign<input type="text" id="c-name" value="${esc(c.name)}" placeholder="${esc(S.profile.name||"Full name")}"></label></div>
+ ${foot("photos","Sign and submit","consent-next",!(c.a&&c.b&&c.c&&c.name.trim().length>2))}`};
+V.verify=()=>`<div class="card verify"><h1>Checking it's you</h1><div class="faces"><img src="${uploads.selfie||IMG.face}" alt="Selfie"><img src="${IMG.face}" alt="Close-up pose"><img src="${IMG.front}" alt="Front pose"></div>
+ <div class="bar"><i id="vbar"></i></div><p id="vmsg" class="muted">Comparing your selfie with your photos…</p><div id="vgo"></div></div>`;
+
+V.portal=()=>{const p=S.items.filter(i=>i.state==="pending"||i.state==="remaking").length;
+ const st=S.status==="live"?`<span class="pill ok">Live</span>`:S.status==="paused"?`<span class="pill warn">Paused</span>`:`<span class="pill">Left NinePoses</span>`;
+ return `<div class="row"><h1>Hi ${esc(S.profile.name||"Sara")}</h1>${st}<span class="small muted" style="margin-left:auto">Your price: <b style="color:var(--brandink)">${S.price} credits</b> per image</span></div>
+ <div class="tabs" role="tablist">${[["review",`To review${p?` (${p})`:""}`],["history","Every image of you"],["limits","Comfort limits"],["account","Account"]].map(([k,n])=>`<button role="tab" class="${S.tab===k?"on":""}" data-tab="${k}">${n}</button>`).join("")}</div>
+ ${T[S.tab]()}`};
+const T={};
+T.review=()=>{const list=S.items.filter(i=>i.state==="pending"||i.state==="remaking");
+ return `<div class="row" style="justify-content:space-between"><p class="muted small" style="max-width:60ch">Brands see a blurred, watermarked preview until you approve, or until 24 hours pass with no objection.</p>${list.some(i=>i.state==="pending")?`<button class="btn sm" data-a="skip24">Demo: skip 24 hours</button>`:""}</div>
+ ${list.length?list.map(reqCard).join(""):`<div class="card" style="text-align:center;padding:40px"><h3>All done</h3><p class="muted small" style="margin-top:6px">New requests appear here. <button class="btn sm" data-a="new-req">Demo: a brand orders another image</button></p></div>`}`};
+function reqCard(i){
+ const left=Math.max(0,i.unlock-Date.now());const busy=i.state==="remaking";
+ return `<article class="card req" data-id="${i.id}">
+ <div class="shot ${i.flip?"flip":""} ${i.brandView?"brand":""}"><img src="${IMG[i.img]}" alt="Image of you wearing ${esc(i.garment)}">
+  <span class="pill b try">Try ${i.tries} of 3</span>
+  ${i.brandView?`<div class="wm">${Array(7).fill(`<span>NINEPOSES PREVIEW · AWAITING MODEL APPROVAL</span>`).join("")}</div>`:""}
+  ${busy?`<div class="busy"><div><div class="spin"></div>Making a new image with your note…</div></div>`:""}</div>
+ <div class="side">
+  <div class="garm"><img src="${IMG.garment}" alt="The brand's garment photo"><div><b>${esc(i.brand)}</b><p class="small muted">${esc(i.garment)}</p><p class="small"><span class="pill warn">Unlocks in <span data-cd="${i.id}">${fmt(left)}</span></span></p></div></div>
+  <button class="btn sm" data-a="brandview" data-id="${i.id}">${i.brandView?"Show my view":"See what the brand sees"}</button>
+  ${i.notes.length?`<div style="display:grid;gap:6px"><span class="small muted">Your notes so far, used in this image:</span>${i.notes.map(n=>`<div class="note">${esc(n)}</div>`).join("")}</div>`:""}
+  ${busy?"":i.objecting?`<div style="display:grid;gap:8px"><label class="f" for="why-${i.id}">What's wrong?</label>
+   <div class="chips">${CHIPS.map(c=>`<button data-chip="${esc(c)}" data-id="${i.id}">${c}</button>`).join("")}</div>
+   <textarea id="why-${i.id}" maxlength="500" placeholder="Say what to change. It goes into the next image."></textarea>
+   <div class="row"><button class="btn p sm" data-a="object" data-id="${i.id}">${i.tries>=3?"Send back (last try)":"Send back and remake"}</button><button class="btn sm" data-a="cancel-obj" data-id="${i.id}">Cancel</button></div>
+   ${i.tries>=3?`<p class="small muted">This is the last try. If you send it back, no more images of this garment are made on you.</p>`:""}</div>`
+  :`<div class="row" style="margin-top:auto"><button class="btn p" data-a="approve" data-id="${i.id}">Approve</button><button class="btn" data-a="objecting" data-id="${i.id}">Not OK</button></div>`}
+ </div></article>`}
+T.history=()=>{const blocked=INCOMING.filter(g=>!allowed(g));const lbl={approved:["ok","Approved by you"],auto:["ok","Approved after 24 hours"],refunded:["no","Sent back 3 times. Brand picks another model or a refund"],replaced:["","Sent back, remade"]};
+ return `<div class="hist">${S.history.map(h=>`<figure><div class="shot ${h.flip?"flip":""}"><img src="${IMG[h.img]}" alt="Image of you"></div><figcaption><b>${esc(h.brand)}</b><br><span class="pill ${lbl[h.state][0]}">${lbl[h.state][1]}</span>${h.note?`<div class="note" style="margin-top:6px">${esc(h.note)}</div>`:""}</figcaption></figure>`).join("")||`<p class="muted">No images yet.</p>`}</div>
+ <div class="card"><h3>Blocked automatically: ${blocked.length}</h3><p class="small muted">Requests outside your limits. Nothing was made and the brand was refunded. Change your limits and this list changes.</p>
+ ${INCOMING.map(g=>`<div class="blk"><span><b>${esc(g.brand)}</b> · ${esc(g.garment)}</span>${allowed(g)?`<span class="pill ok">Allowed</span>`:`<span class="pill no">Blocked</span>`}</div>`).join("")}</div>`};
+T.limits=()=>`<div class="card" style="display:grid;gap:10px">${COVER.map(([k,t,b])=>`<label class="opt"><input type="radio" name="max" value="${k}" ${S.comfort.max===k?"checked":""}><span><b>${t}</b><span>${b}</span></span></label>`).join("")}</div>
+ <div class="card"><h3>Never show me in</h3><div class="checks" style="margin-top:12px">${KINDS.map(([k,n])=>`<label class="chk"><input type="checkbox" name="ref" value="${k}" ${S.comfort.refused.includes(k)?"checked":""}>${n}</label>`).join("")}</div></div>
+ <div><button class="btn p" data-a="save-limits">Save limits</button></div>`;
+T.account=()=>S.status==="withdrawn"?`<div class="card"><h3>You've left NinePoses</h3><p class="muted small" style="margin-top:6px">Your photos were deleted and brands can't book you. <button class="btn sm" data-a="restart">Start the demo again</button></p></div>`:
+ `<div class="card"><h3>Earnings</h3><p class="muted small" style="margin-top:6px">Coming soon: what each kept image paid you, and payouts to your bank.</p></div>
+ <div class="card row" style="justify-content:space-between"><div><h3>${S.status==="paused"?"Bookings paused":"Pause new bookings"}</h3><p class="small muted">Brands can't pick you while paused. Your images stay.</p></div><button class="btn" data-a="pause">${S.status==="paused"?"Resume":"Pause"}</button></div>
+ <div class="card row" style="justify-content:space-between"><div><h3>Leave NinePoses</h3><p class="small muted">Deletes your photos. You can't undo this.</p></div><button class="btn d" data-a="leave">Leave</button></div>
+ <div class="card row" style="justify-content:space-between;background:var(--brand2)"><div><h3>Like what you see?</h3><p class="small muted">Sign up for real in about 10 minutes.</p></div><a class="btn p" href="/models/join" style="text-decoration:none">Become a model</a></div>
+ <p><button class="btn sm" data-a="restart">Restart the demo</button></p>`;
+
+const foot=(back,label,act,dis)=>`<div class="foot"><button class="btn" data-go="${back}">Back</button><button class="btn p" data-a="${act}" ${dis?"disabled":""}>${label}</button></div>`;
+const fmt=ms=>{const h=Math.floor(ms/H),m=Math.floor(ms%H/60e3),s=Math.floor(ms%60e3/1e3);return `${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`};
+
+function render(){$("#app").innerHTML=V[S.screen]();renderSteps();if(S.screen==="verify")runVerify()}
+
+/* ---------- actions ---------- */
+let nextId=10;
+const mkItem=(brand,garment,img,unlockIn)=>({id:nextId++,brand,garment,img,tries:1,state:"pending",unlock:Date.now()+unlockIn,notes:[],flip:false});
+function enterPortal(){
+ if(!S.items.length&&!S.history.length){
+  S.items=[mkItem("Rosa Basics","Pink cotton T-shirt, front",'front',23.7*H),mkItem("Rosa Basics","Pink cotton T-shirt, neckline close-up","detail",20.2*H)];
+  S.history=[{brand:"Linea Studio",img:"front",state:"auto",flip:true}];
+  log("process-garment (Rosa Basics order)","2 images passed checks: previews saved, model_decision = pending, unlock_at = now + 24h");
+ }
+ S.tab="review";go("portal");
+}
+function readComfort(){S.comfort.max=document.querySelector('input[name=max]:checked')?.value||"modest";S.comfort.refused=[...document.querySelectorAll('input[name=ref]:checked')].map(x=>x.value)}
+let vt=[];
+function runVerify(){vt.forEach(clearTimeout);vt=[setTimeout(()=>{const b=$("#vbar");if(b)b.style.width="97%"},50),setTimeout(()=>{if(S.screen!=="verify")return;$("#vmsg").innerHTML=`<b style="color:var(--ok)">Match: 97%.</b> You're live and brands can now pick you.`;$("#vgo").innerHTML=`<button class="btn p" data-a="to-portal">Open my portal</button>`;log("Rekognition CompareFaces","Selfie vs front 97%, vs close-up 98%: models.status = live")},1800)]}
+
+const A={
+ start:()=>{log("Descope sign-up-or-in","Signed in, sent to /models/join");go("profile")},
+ skip:()=>{S.profile={name:"Sara K.",gender:"Woman",age:"25–34",body:"Slim",bio:""};enterPortal()},
+ fill:()=>{S.profile={name:"Sara K.",gender:"Woman",age:"25–34",body:"Slim",bio:"170 cm. Happy with modest and traditional looks."};render()},
+ "profile-next":()=>{log("POST /api/models/profile",`models row saved for "${S.profile.name}", status draft`);go("comfort")},
+ "comfort-next":()=>{readComfort();log("POST /api/models/profile",`max_coverage = ${S.comfort.max}, refused_kinds = [${S.comfort.refused.join(", ")}]`);go("photos")},
+ "sample-photos":()=>{POSES.forEach(([k])=>S.photos[k]=S.photos[k]||"sample");S.selfie=true;log("POST /api/models/uploads","10 presigned upload links; files sent straight to Backblaze");render()},
+ "photos-next":()=>go("consent"),
+ "consent-next":()=>{log("POST /api/models/submit",`consent_records: signed by "${S.consent.name}", licence draft-2026-12; 9 model_shots saved`);go("verify")},
+ "to-portal":()=>enterPortal(),
+ approve:i=>{const it=find(i);it.state="approved";S.items=S.items.filter(x=>x!==it);S.history.unshift({brand:it.brand,img:it.img,state:"approved",flip:it.flip});log("approveImage",`generation ${it.id}: model_decision = approved. ${it.brand} gets the full image.`);toast(`Approved. ${it.brand} can use it now.`);render()},
+ objecting:i=>{find(i).objecting=true;render();$(`#why-${i}`)?.focus()},
+ "cancel-obj":i=>{find(i).objecting=false;render()},
+ object:i=>{const it=find(i),ta=$(`#why-${i}`),why=ta.value.trim();if(why.length<3){ta.focus();ta.placeholder="Please say what's wrong, so the next image can fix it.";return}
+  it.objecting=false;it.notes.push(why);S.history.unshift({brand:it.brand,img:it.img,state:"replaced",flip:it.flip,note:why});
+  if(it.tries>=3){S.items=S.items.filter(x=>x!==it);S.history[0].state="refunded";log("objectToImage",`3rd objection: model_reports saved, ${it.brand} offered another model or a refund. No more tries.`);toast(`Sent back. ${it.brand} can pick another model or a refund.`);render();return}
+  it.state="remaking";log("objectToImage",`model_reports: "${why}". Image marked objected; process-garment runs again with your note.`);render();
+  setTimeout(()=>{it.state="pending";it.tries++;it.flip=!it.flip;it.unlock=Date.now()+24*H;log("process-garment (remake)",`Try ${it.tries}: notes added to the prompt; new preview, fresh 24 hours`);if(S.screen==="portal")render()},2400)},
+ brandview:i=>{const it=find(i);it.brandView=!it.brandView;render()},
+ skip24:()=>{S.items.filter(i=>i.state==="pending").forEach(it=>{S.history.unshift({brand:it.brand,img:it.img,state:"auto",flip:it.flip})});const n=S.items.filter(i=>i.state==="pending").length;S.items=S.items.filter(i=>i.state!=="pending");log("(no job) 24 hours pass",`${n} image(s) past unlock_at: brands see the full image`);toast("24 hours passed with no objection. The brand can use them.");render()},
+ "new-req":()=>{S.items.push(mkItem("Nordwear","Pink T-shirt, three-quarter view","front",24*H));S.items.at(-1).flip=true;log("process-garment (Nordwear order)","Garment classified everyday/modest: allowed. Preview saved, unlock in 24h");render()},
+ "save-limits":()=>{readComfort();log("updateComfort",`max_coverage = ${S.comfort.max}, refused_kinds = [${S.comfort.refused.join(", ")}]`);toast("Limits saved. They apply to every image made from now on.");render()},
+ pause:()=>{S.status=S.status==="paused"?"live":"paused";log("setPaused",`models.status = ${S.status}`);render()},
+ leave:()=>{$("#layer").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="lt"><div class="card" style="display:grid;gap:12px"><h2 id="lt">Leave NinePoses?</h2><p class="muted small">Your nine photos and selfie are deleted and brands can't book you. Images brands already approved follow the licence.</p><div class="row"><button class="btn d" data-a="leave-yes">Leave and delete photos</button><button class="btn" data-a="close">Stay</button></div></div></div>`},
+ "leave-yes":()=>{$("#layer").innerHTML="";S.status="withdrawn";S.items=[];log("withdraw","status = withdrawn, model_shots inactive, consent withdrawn_at set, 10 photos deleted from Backblaze");render()},
+ close:()=>{$("#layer").innerHTML=""},
+ restart:()=>{S=fresh();for(const k in uploads)delete uploads[k];render()}
+};
+const find=i=>S.items.find(x=>x.id===+i);
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-a],[data-go],[data-tab],[data-chip]");if(!t)return;
+ if(t.dataset.go)return go(t.dataset.go);
+ if(t.dataset.tab){S.tab=t.dataset.tab;return render()}
+ if(t.dataset.chip){const ta=$(`#why-${t.dataset.id}`);ta.value=ta.value?`${ta.value.replace(/[.\s]+$/,"")}. ${t.dataset.chip}`:t.dataset.chip;ta.focus();return}
+ const f=A[t.dataset.a];if(f&&!t.disabled)f(t.dataset.id);
+});
+document.addEventListener("input",e=>{
+ const id=e.target.id;
+ if(id.startsWith("p-")){S.profile[id.slice(2)]=e.target.value;const b=document.querySelector('[data-a=profile-next]');if(b)b.disabled=!S.profile.name||!S.profile.gender||!S.profile.age}
+ if(id.startsWith("c-")){const k=id.slice(2);S.consent[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;const c=S.consent,b=document.querySelector('[data-a=consent-next]');if(b)b.disabled=!(c.a&&c.b&&c.c&&c.name.trim().length>2)}
+ if(e.target.name==="max"||e.target.name==="ref"){if(S.screen==="comfort")readComfort()}
+});
+document.addEventListener("change",e=>{
+ const p=e.target.dataset?.pose;if(!p||!e.target.files?.[0])return;
+ uploads[p]=URL.createObjectURL(e.target.files[0]);
+ if(p==="selfie")S.selfie=true;else S.photos[p]="upload";render();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#layer").innerHTML=""});
+setInterval(()=>{document.querySelectorAll("[data-cd]").forEach(el=>{const it=find(el.dataset.cd);if(it)el.textContent=fmt(Math.max(0,it.unlock-Date.now()))})},1000);
+
+const start=d=>{if(d&&d.screen){S={...fresh(),...d};for(const[k,v]of Object.entries(S.photos))if(v==="upload")S.photos[k]="sample";S.items.forEach(i=>{if(i.state==="remaking")i.state="pending"})}render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
