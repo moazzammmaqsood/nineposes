@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { GarmentFlat, ModelFigure } from "@/components/illustrations";
+import { ModelFigure } from "@/components/illustrations";
+import { HeroShowcase } from "@/components/hero-showcase";
 import { Logo } from "@/components/logo";
 
 const STEPS = [
@@ -42,32 +43,7 @@ export default function Home() {
             <Link href="#how" className="btn-secondary px-6 py-3 text-base">See how it works</Link>
           </div>
 
-          {/* Before / after preview */}
-          <div className="mx-auto mt-16 grid max-w-5xl items-center gap-6 md:grid-cols-[1fr_auto_2fr]">
-            <div className="card mx-auto w-full max-w-xs p-4 text-left shadow-sm md:max-w-none">
-              <div className="grid aspect-[3/4] place-items-center rounded-xl bg-[repeating-linear-gradient(45deg,#f4f4f6,#f4f4f6_10px,#ededf1_10px,#ededf1_20px)]">
-                <GarmentFlat className="w-2/3" />
-              </div>
-              <p className="mt-3 text-sm font-medium">Your photo</p>
-              <p className="text-xs text-muted">Phone shot, messy background</p>
-            </div>
-            <div aria-hidden className="mx-auto grid size-12 place-items-center rounded-full bg-brand-500 text-white shadow-lg shadow-brand-500/30">
-              <svg viewBox="0 0 20 20" className="size-5 rotate-90 md:rotate-0" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M4 10h12m-5-5 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <div className="card p-4 text-left shadow-xl shadow-brand-500/10">
-              <div className="grid grid-cols-3 gap-3">
-                {ROSTER.slice(0, 3).map((r, i) => (
-                  <div key={i} className="grid aspect-[3/4] place-items-end overflow-hidden rounded-xl bg-gradient-to-b from-neutral-100 to-neutral-200">
-                    <ModelFigure tone={r.tone} hair={r.hair} className="h-[92%] w-full" />
-                  </div>
-                ))}
-              </div>
-              <p className="mt-3 text-sm font-medium">Your photoshoot</p>
-              <p className="text-xs text-muted">Same garment, three models, studio lighting</p>
-            </div>
-          </div>
+          <HeroShowcase />
         </div>
       </section>
 
