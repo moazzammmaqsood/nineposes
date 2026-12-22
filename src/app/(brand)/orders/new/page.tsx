@@ -6,10 +6,13 @@ import { getCurrentUser } from "@/lib/auth";
 import { presignDownload } from "@/lib/storage/b2";
 import { COVERAGE_LABELS, POSES } from "@/lib/comfort";
 import { NewOrderForm, type ModelOption } from "./new-order-form";
+import { NotReady } from "@/components/not-ready";
+import { ORDERS_READY } from "@/lib/site";
 
 async function NewOrderPageContent() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?next=/orders/new");
+  if (!ORDERS_READY) return <NotReady what="Photo orders" />;
 
   const rows = await db()
     .select({ shot: t.modelShots, model: t.models })

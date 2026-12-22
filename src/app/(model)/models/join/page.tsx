@@ -3,12 +3,15 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getMyModel } from "@/lib/models/current";
 import { JoinForm } from "./join-form";
+import { NotReady } from "@/components/not-ready";
+import { ORDERS_READY } from "@/lib/site";
 
 async function JoinContent() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?next=/models/join");
   const model = await getMyModel(user.id);
   if (model && model.status !== "draft") redirect("/model");
+  if (!ORDERS_READY) return <NotReady what="Model sign-up" />;
   return (
     <JoinForm
       initial={

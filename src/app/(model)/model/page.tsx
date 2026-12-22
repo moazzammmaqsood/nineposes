@@ -1,3 +1,4 @@
+import { FACE_CHECK_ON } from "@/lib/site";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -66,8 +67,14 @@ async function ModelPortal() {
 
       {model.status === "pending_verification" && (
         <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Your selfie didn&apos;t clearly match your photos, so you&apos;re not visible to brands yet.{" "}
-          <Link href="/models/join" className="underline">Upload clearer photos</Link>.
+          {FACE_CHECK_ON ? (
+            <>
+              Your selfie didn&apos;t clearly match your photos, so you&apos;re not visible to brands yet.{" "}
+              <Link href="/models/join" className="underline">Upload clearer photos</Link>.
+            </>
+          ) : (
+            <>We&apos;re still confirming your identity. You&apos;ll be visible to brands once that&apos;s done.</>
+          )}
         </p>
       )}
 

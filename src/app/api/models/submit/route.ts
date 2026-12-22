@@ -1,3 +1,4 @@
+import { FACE_CHECK_ON } from "@/lib/site";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db, t } from "@/lib/db";
@@ -39,7 +40,8 @@ export async function POST(req: Request) {
       toCheck.map(async (s) => (await providers.faceMatcher.compare({ referenceBytes: selfie, candidateBytes: await getObjectBytes(s.key) })).score),
     );
     const score = Math.min(...scores);
-    const verified = score >= FACE_MATCH_THRESHOLD;
+    // Without the real face check, nobody goes live: they wait until it is switched on.
+    const verified = FACE_CHECK_ON && score >= FACE_MATCH_THRESHOLD;
 
     await db().update(t.modelShots).set({ active: false }).where(eq(t.modelShots.modelId, model.id));
     await db()

@@ -24,7 +24,7 @@ Brands upload simple garment photos and get back studio photos worn by a fixed r
 1. Create accounts (EU / Frankfurt region where offered): Vercel, Neon, Backblaze B2 (private bucket), Descope, Trigger.dev, OpenRouter. For the identity check, an AWS account for Rekognition.
 2. `cp .env.example .env.local` and fill it in. **Set `FACE_CHECK=rekognition` before any real model signs up**; without it every selfie passes.
 3. `npm install`
-4. `npm run db:push` creates the tables in Neon.
+4. `npm run db:push` creates the tables in Neon. Without a local setup, paste `drizzle/0000_init.sql` into Neon's SQL Editor instead.
 5. In Backblaze, add a CORS rule on the bucket allowing `PUT` from `https://nineposes.com` (and `http://localhost:3000`).
 6. In Descope, make sure the `sign-up-or-in` flow exists and add your domain to approved domains.
 7. Sign up as a test model at `/models/join` with your own photos.
