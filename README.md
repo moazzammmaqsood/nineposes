@@ -33,7 +33,7 @@ Brands upload simple garment photos and get back studio photos worn by a fixed r
 
 ## Deploy to nineposes.com
 
-1. **Vercel:** import the GitHub repo and add every variable from `.env.example`, with `NEXT_PUBLIC_SITE_URL=https://nineposes.com`.
+1. **Vercel:** import the GitHub repo and add every variable from `.env.example`, with `NEXT_PUBLIC_SITE_URL=https://nineposes.com`. Keep `NEXT_PUBLIC_ACCOUNTS_OPEN=false` (sign-in shows "Opening soon") until every other key works, then set it to `true` and redeploy.
 2. **Domain:** in Vercel, Project → Settings → Domains, add `nineposes.com` and `www.nineposes.com` (redirect www to the bare domain). Vercel shows the DNS records to add at your registrar, usually an `A` record for `@` and a `CNAME` for `www`.
 3. **Descope:** add `nineposes.com` to Approved Domains and `https://nineposes.com/sign-in` as a redirect URL.
 4. **Backblaze:** add `https://nineposes.com` to the bucket's CORS rule for `PUT`.

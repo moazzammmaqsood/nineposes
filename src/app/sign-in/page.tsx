@@ -3,6 +3,8 @@
 import { Descope } from "@descope/nextjs-sdk";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { OpeningSoon } from "@/components/opening-soon";
+import { ACCOUNTS_OPEN } from "@/lib/site";
 
 function SignIn() {
   const router = useRouter();
@@ -19,6 +21,7 @@ function SignIn() {
 }
 
 export default function Page() {
+  if (!ACCOUNTS_OPEN) return <OpeningSoon />;
   return (
     <Suspense>
       <SignIn />

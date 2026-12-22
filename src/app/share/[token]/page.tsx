@@ -3,9 +3,12 @@ import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db, t } from "@/lib/db";
 import { orderImages } from "@/lib/gallery";
+import { OpeningSoon } from "@/components/opening-soon";
+import { ACCOUNTS_OPEN } from "@/lib/site";
 
 async function SharePageContent(props: PageProps<"/share/[token]">) {
   const { token } = await props.params;
+  if (!ACCOUNTS_OPEN) return <OpeningSoon />;
   const [order] = await db()
     .select()
     .from(t.orders)

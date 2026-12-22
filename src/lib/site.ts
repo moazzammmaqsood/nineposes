@@ -1,2 +1,8 @@
 /** The site's public address, without a trailing slash. Set NEXT_PUBLIC_SITE_URL for previews and local work. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://nineposes.com").replace(/\/+$/, "");
+
+/**
+ * Sign-in, sign-up and orders stay closed until this is "true".
+ * Turn it on only after the database, storage, auth and AI keys are set.
+ */
+export const ACCOUNTS_OPEN = process.env.NEXT_PUBLIC_ACCOUNTS_OPEN === "true";
