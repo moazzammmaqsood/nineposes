@@ -63,7 +63,7 @@ textarea{min-height:84px;resize:vertical}
 .tabs button.on{color:var(--ink);border-color:var(--brand)}
 .req{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0;padding:0;overflow:hidden}
 @media(max-width:640px){.req{grid-template-columns:minmax(0,1fr)}}
-.shot{position:relative;background:var(--soft);aspect-ratio:3/4}
+.shot{position:relative;background:var(--soft);aspect-ratio:3/4;overflow:hidden}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot.flip img{transform:scaleX(-1)}
 .shot .try{position:absolute;top:10px;left:10px}
@@ -141,7 +141,7 @@ const INCOMING=[
 const FLOW=["welcome","profile","comfort","photos","consent","verify","portal"];
 const STEPNAMES=[["profile","Profile"],["comfort","Comfort"],["photos","Photos"],["consent","Consent"],["portal","Portal"]];
 
-const fresh=()=>({screen:"welcome",profile:{name:"",gender:"",age:"",body:"",bio:""},comfort:{max:"modest",refused:["swimwear","lingerie"]},photos:{},selfie:false,consent:{a:false,b:false,c:false,name:""},status:"live",tab:"review",items:[],history:[],log:[],price:2});
+const fresh=()=>({rate:40,screen:"welcome",profile:{name:"",gender:"",age:"",body:"",bio:""},comfort:{max:"modest",refused:["swimwear","lingerie"]},photos:{},selfie:false,consent:{a:false,b:false,c:false,name:""},status:"live",tab:"review",items:[],history:[],log:[],price:2});
 let S=fresh();
 const uploads={}; // pose -> blob URL, kept out of the snapshot
 
@@ -160,7 +160,7 @@ const V={};
 V.welcome=()=>`<section class="hero"><div>
  <h1>Model from home. Get paid for every photo.</h1>
  <p class="muted" style="margin-top:14px">Brands pick you for their products. You choose what you'll wear and you check every image of you before they can use it.</p>
- <ul class="benefits"><li>Upload nine photos once, about 10 minutes</li><li>Set your own limits, like modest and traditional only</li><li>Approve each image, or send it back with a note</li><li>Pause or leave at any time, and your photos are deleted</li></ul>
+ <ul class="benefits"><li>Upload nine photos once, about 10 minutes</li><li>Set your own limits, like modest and traditional only</li><li>Set your own daily rate for brands that hire you for up to 3 days</li><li>Approve each image, or send it back with a note</li><li>Pause or leave at any time, and your photos are deleted</li></ul>
  <div class="row"><button class="btn p" data-a="start">Become a model</button><button class="btn" data-a="skip">Skip to reviewing images</button></div>
  <p class="sample" style="margin-top:14px">This is a demo with sample photos. Any photo you add stays in your browser: nothing is uploaded or saved.</p></div>
  <img src="${IMG.face}" alt="Sample model portrait"></section>`;
@@ -175,6 +175,7 @@ V.profile=()=>{const p=S.profile;return `<div><h1>About you</h1><p class="muted"
 V.comfort=()=>`<div><h1>What are you comfortable wearing?</h1><p class="muted" style="margin-top:8px">Garments outside these limits are never made on you. You can change this later.</p></div>
  <div class="card" style="display:grid;gap:10px">${COVER.map(([k,t,b])=>`<label class="opt"><input type="radio" name="max" value="${k}" ${S.comfort.max===k?"checked":""}><span><b>${t}</b><span>${b}</span></span></label>`).join("")}</div>
  <div class="card"><h3>Never show me in</h3><div class="checks" style="margin-top:12px">${KINDS.map(([k,n])=>`<label class="chk"><input type="checkbox" name="ref" value="${k}" ${S.comfort.refused.includes(k)?"checked":""}>${n}</label>`).join("")}</div></div>
+ <div class="card">${rateField()}</div>
  ${foot("profile","Continue","comfort-next")}`;
 V.photos=()=>{const n=POSES.filter(([k])=>S.photos[k]).length;return `<div><h1>Your nine poses</h1><p class="muted" style="margin-top:8px">Plain background, good light, fitted plain clothes. Every image brands order starts from one of these.</p></div>
  <div class="card"><div class="row" style="justify-content:space-between"><span class="pill ${n===9?"ok":""}">${n} of 9 added</span><button class="btn sm" data-a="sample-photos">Use sample photos</button></div>
@@ -202,7 +203,7 @@ V.verify=()=>`<div class="card verify"><h1>Checking it's you</h1><div class="fac
 
 V.portal=()=>{const p=S.items.filter(i=>i.state==="pending"||i.state==="remaking").length;
  const st=S.status==="live"?`<span class="pill ok">Live</span>`:S.status==="paused"?`<span class="pill warn">Paused</span>`:`<span class="pill">Left NinePoses</span>`;
- return `<div class="row"><h1>Hi ${esc(S.profile.name||"Sara")}</h1>${st}<span class="small muted" style="margin-left:auto">Your price: <b style="color:var(--brandink)">${S.price} credits</b> per image</span></div>
+ return `<div class="row"><h1>Hi ${esc(S.profile.name||"Sara")}</h1>${st}<span class="small muted" style="margin-left:auto">Per photo: <b style="color:var(--brandink)">${S.price} credits</b> · Hire: <b style="color:var(--brandink)">€${esc(S.rate)}</b> a day</span></div>
  <div class="tabs" role="tablist">${[["review",`To review${p?` (${p})`:""}`],["history","Every image of you"],["limits","Comfort limits"],["account","Account"]].map(([k,n])=>`<button role="tab" class="${S.tab===k?"on":""}" data-tab="${k}">${n}</button>`).join("")}</div>
  ${T[S.tab]()}`};
 const T={};
@@ -235,12 +236,16 @@ T.limits=()=>`<div class="card" style="display:grid;gap:10px">${COVER.map(([k,t,
  <div class="card"><h3>Never show me in</h3><div class="checks" style="margin-top:12px">${KINDS.map(([k,n])=>`<label class="chk"><input type="checkbox" name="ref" value="${k}" ${S.comfort.refused.includes(k)?"checked":""}>${n}</label>`).join("")}</div></div>
  <div><button class="btn p" data-a="save-limits">Save limits</button></div>`;
 T.account=()=>S.status==="withdrawn"?`<div class="card"><h3>You've left NinePoses</h3><p class="muted small" style="margin-top:6px">Your photos were deleted and brands can't book you. <button class="btn sm" data-a="restart">Start the demo again</button></p></div>`:
- `<div class="card"><h3>Earnings</h3><p class="muted small" style="margin-top:6px">Coming soon: what each kept image paid you, and payouts to your bank.</p></div>
+ `<div class="card">${rateField()}<button class="btn sm" data-a="save-rate" style="margin-top:12px">Save rate</button></div>
+ <div class="card"><h3>Earnings</h3><p class="muted small" style="margin-top:6px">Coming soon: what each kept image and hire paid you, and payouts to your bank.</p></div>
  <div class="card row" style="justify-content:space-between"><div><h3>${S.status==="paused"?"Bookings paused":"Pause new bookings"}</h3><p class="small muted">Brands can't pick you while paused. Your images stay.</p></div><button class="btn" data-a="pause">${S.status==="paused"?"Resume":"Pause"}</button></div>
  <div class="card row" style="justify-content:space-between"><div><h3>Leave NinePoses</h3><p class="small muted">Deletes your photos. You can't undo this.</p></div><button class="btn d" data-a="leave">Leave</button></div>
  <div class="card row" style="justify-content:space-between;background:var(--brand2)"><div><h3>Like what you see?</h3><p class="small muted">Sign up for real in about 10 minutes.</p></div><a class="btn p" href="/models/join" style="text-decoration:none">Become a model</a></div>
  <p><button class="btn sm" data-a="restart">Restart the demo</button></p>`;
 
+const rateField=()=>`<h3>Your daily hire rate</h3><p class="small muted" style="margin-top:4px">Brands can also hire you for 1 to 3 days and make up to 30 images a day. You set the rate and keep 70%.</p>
+ <div class="row" style="margin-top:12px"><label class="f" style="width:160px">Euros a day<input type="text" inputmode="numeric" id="rate" value="${S.rate}"></label><span class="small" id="rate-out">${rateOut()}</span></div>`;
+const rateOut=()=>{const r=+S.rate;return r>=25?`You keep <b>€${(r*0.7).toFixed(2)}</b> a day, <b>€${(r*2.1).toFixed(2)}</b> for 3 days`:`<span style="color:#c0262d">Minimum is €25 a day</span>`};
 const foot=(back,label,act,dis)=>`<div class="foot"><button class="btn" data-go="${back}">Back</button><button class="btn p" data-a="${act}" ${dis?"disabled":""}>${label}</button></div>`;
 const fmt=ms=>{const h=Math.floor(ms/H),m=Math.floor(ms%H/60e3),s=Math.floor(ms%60e3/1e3);return `${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`};
 
@@ -266,7 +271,8 @@ const A={
  skip:()=>{S.profile={name:"Sara K.",gender:"Woman",age:"25–34",body:"Slim",bio:""};enterPortal()},
  fill:()=>{S.profile={name:"Sara K.",gender:"Woman",age:"25–34",body:"Slim",bio:"170 cm. Happy with modest and traditional looks."};render()},
  "profile-next":()=>{log("POST /api/models/profile",`models row saved for "${S.profile.name}", status draft`);go("comfort")},
- "comfort-next":()=>{readComfort();log("POST /api/models/profile",`max_coverage = ${S.comfort.max}, refused_kinds = [${S.comfort.refused.join(", ")}]`);go("photos")},
+ "comfort-next":()=>{readComfort();log("POST /api/models/profile",`max_coverage = ${S.comfort.max}, refused_kinds = [${S.comfort.refused.join(", ")}], hire_day_rate = €${S.rate}`);go("photos")},
+ "save-rate":()=>{if(+S.rate<25)return toast("Minimum is €25 a day.");log("updateHireRate",`hire_day_rate = €${S.rate}; applies to new hires`);toast("Rate saved. It applies to new hires.")},
  "sample-photos":()=>{POSES.forEach(([k])=>S.photos[k]=S.photos[k]||"sample");S.selfie=true;log("POST /api/models/uploads","10 presigned upload links; files sent straight to Backblaze");render()},
  "photos-next":()=>go("consent"),
  "consent-next":()=>{log("POST /api/models/submit",`consent_records: signed by "${S.consent.name}", licence draft-2026-12; 9 model_shots saved`);go("verify")},
@@ -303,6 +309,7 @@ document.addEventListener("input",e=>{
  if(id.startsWith("p-")){S.profile[id.slice(2)]=e.target.value;const b=document.querySelector('[data-a=profile-next]');if(b)b.disabled=!S.profile.name||!S.profile.gender||!S.profile.age}
  if(id.startsWith("c-")){const k=id.slice(2);S.consent[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;const c=S.consent,b=document.querySelector('[data-a=consent-next]');if(b)b.disabled=!(c.a&&c.b&&c.c&&c.name.trim().length>2)}
  if(e.target.name==="max"||e.target.name==="ref"){if(S.screen==="comfort")readComfort()}
+ if(id==="rate"){S.rate=e.target.value.replace(/\D/g,"");const o=$("#rate-out");if(o)o.innerHTML=rateOut();const b=document.querySelector('[data-a=comfort-next]');if(b)b.disabled=+S.rate<25}
 });
 document.addEventListener("change",e=>{
  const p=e.target.dataset?.pose;if(!p||!e.target.files?.[0])return;
