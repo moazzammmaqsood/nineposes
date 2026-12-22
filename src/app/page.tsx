@@ -33,7 +33,7 @@ export default function Home() {
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Link href="/orders/new" className="btn-primary px-6 py-3 text-base">Start a photoshoot</Link>
-            <Link href="#how" className="btn-secondary px-6 py-3 text-base">See how it works</Link>
+            <a href="/brands/demo" className="btn-secondary px-6 py-3 text-base">Try the demo</a>
           </div>
 
           <HeroShowcase />

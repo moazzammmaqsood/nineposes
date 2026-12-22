@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the brand app · NinePoses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111114);--ink:light-dark(#121216,#f2f2f5);--muted:light-dark(#62626e,#a3a3b0);--line:light-dark(#e7e7ec,#2a2a31);--soft:light-dark(#f6f6f8,#1a1a1f);--brand:#e11d7a;--brand2:light-dark(#fdeef5,#3a1428);--brandink:light-dark(#b0115d,#ff7ab4);--ok:light-dark(#067a4b,#4ad295);--okbg:light-dark(#e8f7ef,#10301f);--warn:light-dark(#9a5a00,#f5b955);--warnbg:light-dark(#fff5e5,#33250d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.1;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:24px}h3{font-size:17px}
+p{margin:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
+.tag{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.steps span{font-size:13px;padding:4px 10px;border-radius:99px;color:var(--muted);background:var(--soft)}
+.steps span.on{background:var(--brand);color:#fff}.steps span.done{color:var(--brandink);background:var(--brand2)}
+.wrap{max-width:1100px;margin:0 auto}
+main{padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;gap:24px}
+aside{border-left:1px solid var(--line);background:var(--soft);padding:24px;position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-left:0;border-top:1px solid var(--line)}.steps{margin-left:0;width:100%}}
+.muted{color:var(--muted)}.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}.btn.p:hover{filter:brightness(.95)}
+.btn.d{color:#c0262d}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+input[type=text],textarea,select{font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);min-height:44px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.opt{display:flex;gap:12px;padding:16px;border-radius:14px;border:2px solid var(--line);cursor:pointer}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand2)}
+.opt input{accent-color:var(--brand);margin-top:4px}
+.opt b{display:block;font-weight:600}.opt span{font-size:14px;color:var(--muted)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px}
+.chk:has(input:checked){border-color:var(--brand);background:var(--brand2)}
+.chk input{accent-color:var(--brand)}
+.poses{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.slot{aspect-ratio:3/4;border:2px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:8px;cursor:pointer;position:relative;overflow:hidden;font-size:13px;background:var(--soft)}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.slot.has{border-style:solid;border-color:var(--brand)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .lbl{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+.slot .ph{font-weight:600}
+.slot.smp{background:var(--brand2);color:var(--brandink)}
+.pill{display:inline-block;font-size:13px;font-weight:500;border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.b{background:var(--brand2);color:var(--brandink)}.pill.no{background:light-dark(#fdecec,#3a1515);color:light-dark(#b42323,#ff8a8a)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:12px 14px;min-height:44px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);font-weight:500;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--brand)}
+.req{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0;padding:0;overflow:hidden}
+@media(max-width:640px){.req{grid-template-columns:minmax(0,1fr)}}
+.shot{position:relative;background:var(--soft);aspect-ratio:3/4}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot.flip img{transform:scaleX(-1)}
+.shot .try{position:absolute;top:10px;left:10px}
+.wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;transform:rotate(-24deg) scale(1.5)}
+.wm span{color:rgba(255,255,255,.75);font-weight:700;font-size:13px;white-space:nowrap;text-shadow:0 0 4px rgba(0,0,0,.35)}
+.shot.brand img{filter:blur(1.2px) saturate(.9)}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.7);color:#121216;font-weight:600;text-align:center;padding:20px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid #e11d7a33;border-top-color:#e11d7a;animation:s 0.9s linear infinite;margin:0 auto 8px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}*{transition:none!important}}
+.side{padding:20px;display:flex;flex-direction:column;gap:14px}
+.garm{display:flex;gap:12px;align-items:center}
+.garm img{width:64px;height:84px;object-fit:cover;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chips button:hover{border-color:var(--brand)}
+.note{border-left:3px solid var(--brand);padding:6px 10px;background:var(--brand2);border-radius:0 8px 8px 0;font-size:14px}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.hist figure{margin:0}.hist .shot{border-radius:14px;overflow:hidden}
+.hist figcaption{font-size:13px;padding-top:8px}
+.blk{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:32px;align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero img{width:100%;border-radius:20px;aspect-ratio:4/5;object-fit:cover}
+.benefits{display:grid;gap:10px;margin:20px 0;padding:0;list-style:none}
+.benefits li{padding-left:28px;position:relative}.benefits li::before{content:"✓";position:absolute;left:0;color:var(--brand);font-weight:700}
+.verify{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:40px 20px}
+.faces{display:flex;gap:10px}.faces img{width:96px;height:120px;object-fit:cover;border-radius:12px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;width:min(320px,100%)}.bar i{display:block;height:100%;background:var(--brand);width:0;transition:width 1.6s ease}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#121216;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:9;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:8}
+.modal .card{max-width:440px}
+aside h2{font-size:18px;margin-bottom:4px}
+aside dl{margin:12px 0 0;display:grid;gap:10px}
+aside dt{font-size:12px;font-weight:600;color:var(--muted)}
+aside dd{margin:0;font-size:14px}
+aside code,.log code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.todo{margin-top:14px;padding:12px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:14px}
+.todo b{display:block;margin-bottom:4px}
+.todo ul{margin:0;padding-left:18px}
+.log{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.log ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.log li{font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.log li small{display:block;color:var(--muted);margin-top:4px}
+.sample{font-size:13px;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+</style>
+<style>
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.mc:has(input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
+.mc{position:relative;border:2px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;background:var(--bg);text-align:left;padding:0;display:flex;flex-direction:column}
+.mc:has(input:checked){border-color:var(--brand)}
+.mc input{position:absolute;opacity:0}
+.mc .ph{aspect-ratio:4/5;position:relative;background:var(--soft)}
+.mc .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.mc .body{padding:14px;display:grid;gap:6px}
+.mc.off{opacity:.55;cursor:not-allowed}
+.price{font-size:20px;font-weight:700}
+.up{color:var(--brandink)}.down{color:var(--ok)}
+.posepick{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.gbox{display:grid;grid-template-columns:160px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:560px){.gbox{grid-template-columns:minmax(0,1fr)}}
+.gbox .slot{width:160px}
+.steplist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steplist li{display:flex;gap:12px;align-items:center;font-size:16px}
+.steplist i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:var(--soft);color:var(--muted);flex:none}
+.steplist li.done i{background:var(--brand);color:#fff}
+.steplist li.now i{border:3px solid #e11d7a33;border-top-color:#e11d7a;background:none;animation:s .9s linear infinite}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.ic{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.ic .side{gap:10px}
+.textshot{position:absolute;inset:0;display:grid;place-items:center;background:var(--brand2);color:var(--brandink);font-weight:600;text-align:center;padding:12px}
+.demo{border:1px dashed var(--brand);border-radius:12px;padding:10px;display:grid;gap:8px;background:var(--brand2)}
+.demo>span{font-size:12px;font-weight:600;color:var(--brandink)}
+.credits{font-size:14px;font-weight:500;padding:4px 12px;border-radius:99px;background:var(--soft)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="/" class="logo" style="color:inherit;text-decoration:none"><i>9</i>NinePoses</a>
+  <span class="tag">Demo · nothing is uploaded or saved</span><a class="btn p sm" href="/orders/new" style="text-decoration:none">Start for real</a>
+  <span class="credits" id="credits"></span>
+  <nav class="steps" id="steps"></nav>
+</header>
+<div class="wrap">
+  <main id="app"><p>Loading the demo…</p></main>
+</div>
+<div id="layer"></div>
+<script>
+const IMG={"garment": "/showcase/garment.webp", "face": "/showcase/model-chosen.webp", "front": "/showcase/result-front.webp", "detail": "/showcase/result-detail.webp", "m2": "/showcase/model-2.webp", "m3": "/showcase/model-3.webp"};
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H=3600e3;
+const MODELS=[
+ {id:"sara",name:"Sara K.",face:"face",limit:"standard",limitLabel:"Everyday clothing",price:3,trend:"up",trendLabel:"In demand",about:"Woman · 25–34 · slim",samples:true},
+ {id:"lena",name:"Lena M.",face:"m2",limit:"revealing",limitLabel:"Everything",price:2,trend:"",trendLabel:"Steady",about:"Woman · 25–34 · average",samples:false},
+ {id:"aylin",name:"Aylin R.",face:"m3",limit:"modest",limitLabel:"Modest and traditional only",price:1,trend:"down",trendLabel:"Good value",about:"Woman · 18–24 · slim",samples:false}];
+const RANK={modest:0,standard:1,revealing:2};
+const POSES=[["front","Front"],["three_quarter_left","¾ left"],["three_quarter_right","¾ right"],["side_left","Side left"],["side_right","Side right"],["back","Back"],["close_up","Close-up"],["seated","Seated"],["walking","Walking"]];
+const PNAME=Object.fromEntries(POSES);
+const FLOW=["welcome","upload","models","poses","processing","order"];
+const STEPNAMES=[["upload","Garment"],["models","Model"],["poses","Poses"],["order","Photos"]];
+const MODEL_NOTES=["The neckline looks lower than the real shirt","Hands look wrong","That doesn't look like me"];
+const GARMENT={name:"Pink cotton T-shirt",kind:"everyday",cov:"standard",why:"Short sleeves, regular fit"};
+
+const fresh=()=>({screen:"welcome",garment:{src:"sample",name:"Pink cotton T-shirt"},scene:"studio",sceneText:"",model:"",poses:["front","close_up"],credits:20,images:[],log:[],classified:false,orders:0});
+let S=fresh();
+let ownGarment="";
+const model=()=>MODELS.find(m=>m.id===S.model);
+const allowed=m=>RANK[GARMENT.cov]<=RANK[m.limit];
+const log=(call,effect)=>{S.log.unshift({call,effect});S.log=S.log.slice(0,30)};
+const go=sc=>{S.screen=sc;render();window.scrollTo({top:0})};
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)};
+const fmt=ms=>{const h=Math.floor(ms/H),m=Math.floor(ms%H/60e3),s=Math.floor(ms%60e3/1e3);return `${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`};
+
+function renderBE(){}
+function renderTop(){
+ const i=FLOW.indexOf(S.screen);
+ $("#steps").innerHTML=STEPNAMES.map(([k,n])=>{const j=FLOW.indexOf(k);return `<span class="${j===i||(k==="order"&&i>=4)?"on":j<i?"done":""}">${n}</span>`}).join("");
+ $("#credits").textContent=`${S.credits} credits`;
+}
+
+/* ---------- screens ---------- */
+const V={};
+V.welcome=()=>`<section class="hero"><div>
+ <h1>From phone photo to studio shoot</h1>
+ <p class="muted" style="margin-top:14px">Upload a simple photo of your garment, pick a real model, and get studio photos of her wearing it.</p>
+ <ul class="benefits"><li>Any phone photo works</li><li>Real models who agreed to it and are paid per image</li><li>Prices follow demand, so popular faces cost more</li><li>Approve each photo or redo it, 2 redos free</li></ul>
+ <div class="row"><button class="btn p" data-a="start">Start a photoshoot</button><button class="btn" data-a="skip">Skip to finished photos</button></div>
+ <p class="sample" style="margin-top:14px">This is a demo with sample photos and prices. Any photo you add stays in your browser: nothing is uploaded or saved.</p></div>
+ <img src="${IMG.front}" alt="Sample result: a model wearing a pink T-shirt"></section>`;
+V.upload=()=>{const src=S.garment.src==="own"?ownGarment:IMG.garment;return `<div><h1>Your garment</h1><p class="muted" style="margin-top:8px">Flat on a bed, on a hanger, anywhere. One garment per photo.</p></div>
+ <div class="card gbox"><div class="slot has"><img src="${src}" alt="Garment photo"><span class="lbl">${S.garment.src==="own"?"Your photo":"Sample photo"}</span><input type="file" accept="image/*" id="gfile" aria-label="Upload your own garment photo"></div>
+ <div style="display:grid;gap:14px"><label class="f">Product name<input type="text" id="g-name" value="${esc(S.garment.name)}"></label>
+ <p class="small muted">Tap the photo to try your own. It stays in your browser.</p>
+ ${S.classified?`<div class="note"><b>Garment check:</b> ${esc(GARMENT.kind==="everyday"?"Everyday clothing":GARMENT.kind)}, ${esc(GARMENT.why.toLowerCase())}. Only models comfortable with everyday clothing or more are offered.</div>`:`<button class="btn sm" data-a="classify" style="justify-self:start">Check garment</button>`}</div></div>
+ <div class="card"><h3>Scene</h3><div style="display:grid;gap:10px;margin-top:12px">
+ <label class="opt"><input type="radio" name="scene" value="studio" ${S.scene==="studio"?"checked":""}><span><b>Clean studio</b><span>Plain light background, best for shops.</span></span></label>
+ <label class="opt"><input type="radio" name="scene" value="custom" ${S.scene==="custom"?"checked":""}><span><b>Describe a scene</b><span>A street, a café, a beach.</span></span></label>
+ ${S.scene==="custom"?`<input type="text" id="g-scene" value="${esc(S.sceneText)}" placeholder="e.g. a sunny street in Lisbon">`:""}</div></div>
+ ${foot("welcome","Choose a model","upload-next",!S.classified)}`};
+V.models=()=>`<div><h1>Pick a model</h1><p class="muted" style="margin-top:8px">Real people. Prices are per image and move with demand.</p></div>
+ <div class="models">${MODELS.map(m=>{const ok=allowed(m);return `<label class="mc ${ok?"":"off"}"><input type="radio" name="model" value="${m.id}" ${S.model===m.id?"checked":""} ${ok?"":"disabled"}>
+ <div class="ph"><img src="${IMG[m.face]}" alt="${esc(m.name)}"></div>
+ <div class="body"><div class="row" style="justify-content:space-between"><b>${esc(m.name)}</b><span class="price">${m.price} <span class="small muted" style="font-weight:400">credit${m.price>1?"s":""}</span></span></div>
+ <span class="small muted">${esc(m.about)}</span>
+ <span class="small ${m.trend}">${m.trend==="up"?"↑ ":m.trend==="down"?"↓ ":""}${m.trendLabel}</span>
+ <span class="pill">${esc(m.limitLabel)}</span>
+ ${ok?"":`<span class="pill no">Not available: outside her limits</span>`}</div></label>`}).join("")}</div>
+ <p class="sample">Sample models and prices. Faces are stock photos for this demo.</p>
+ ${foot("upload","Choose poses","models-next",!S.model)}`;
+V.poses=()=>{const m=model(),n=S.poses.length,cost=n*m.price;return `<div><h1>Poses</h1><p class="muted" style="margin-top:8px">Each pose is one image of ${esc(m.name)} wearing your ${esc(S.garment.name.toLowerCase())}.</p></div>
+ <div class="card"><div class="posepick">${POSES.map(([k,l])=>`<label class="chk"><input type="checkbox" name="pose" value="${k}" ${S.poses.includes(k)?"checked":""}>${l}</label>`).join("")}</div></div>
+ <div class="card row" style="justify-content:space-between"><div><h3>${n} image${n===1?"":"s"} × ${m.price} credits = ${cost} credits</h3><p class="small muted">Reserved now. Anything we can't make, or a model refuses, comes back to you.</p></div>
+ <span class="small ${cost>S.credits?"no":"muted"}">You have ${S.credits} credits</span></div>
+ ${foot("models","Place order","place",!n||cost>S.credits)}`};
+V.processing=()=>`<div class="card verify"><h1>Making your photos</h1>
+ <ol class="steplist" id="plist" style="text-align:left">${["Checking the garment","Dressing "+esc(model().name)+" in it","Checking colour, logo and face","Sending to "+esc(model().name)+" for approval"].map((t,i)=>`<li data-i="${i}"><i>${i+1}</i>${t}</li>`).join("")}</ol></div>`;
+V.order=()=>{const m=model();const waiting=S.images.filter(i=>i.state==="preview"||i.state==="remaking").length;
+ return `<div class="row"><h1>${esc(S.garment.name)}</h1><span class="pill b">${esc(m.name)}</span></div>
+ <p class="muted small" style="max-width:70ch">${waiting?`${esc(m.name)} reviews each photo before you can use it. You see a watermarked preview until she approves, or until 24 hours pass with no objection.`:"All photos are ready to use."}</p>
+ <div class="row"><button class="btn sm" data-a="skip24" ${S.images.some(i=>i.state==="preview")?"":"disabled"}>Demo: skip 24 hours</button><button class="btn sm" data-a="share" ${S.images.some(i=>i.state==="unlocked"||i.state==="approved")?"":"disabled"}>Copy share link</button><button class="btn sm" data-a="new">Start another photoshoot</button></div>
+ <div class="imgs">${S.images.map(card).join("")}</div>`};
+function shotHtml(i){const m=MODELS.find(x=>x.id===i.model);
+ const src=m.samples?(i.pose==="front"?IMG.front:i.pose==="close_up"?IMG.detail:""):"";
+ const locked=i.state==="preview"||i.state==="remaking";
+ return `<div class="shot ${locked?"brand":""} ${i.v%2?"flip":""}">${src?`<img src="${src}" alt="${esc(m.name)}, ${PNAME[i.pose]}">`:`<div class="textshot">${PNAME[i.pose]}<br>${esc(m.name)}<br><span class="small" style="font-weight:400">No sample image in this demo</span></div>`}
+ ${locked?`<div class="wm">${Array(7).fill(`<span>NINEPOSES PREVIEW · AWAITING MODEL APPROVAL</span>`).join("")}</div>`:""}
+ ${i.state==="remaking"?`<div class="busy"><div><div class="spin"></div>${i.by==="model"?"Not approved by the model. Making a new one…":"Making your redo…"}</div></div>`:""}
+ <span class="pill b try">${PNAME[i.pose]}</span></div>`}
+function card(i){const m=MODELS.find(x=>x.id===i.model);let body="";
+ if(i.state==="preview")body=`<span class="pill warn">Awaiting ${esc(m.name)} · unlocks in <span data-cd="${i.id}">${fmt(Math.max(0,i.unlock-Date.now()))}</span></span>
+  ${i.objections?`<span class="small muted">Not approved ${i.objections} time${i.objections>1?"s":""}. This is try ${i.objections+1} of 3.</span>`:""}
+  <div class="demo"><span>Demo: play ${esc(m.name)}</span><div class="row"><button class="btn sm" data-a="m-approve" data-id="${i.id}">She approves</button><button class="btn sm" data-a="m-object" data-id="${i.id}">She objects</button></div></div>`;
+ else if(i.state==="remaking")body=`<span class="small muted">You'll get a new preview shortly.</span>`;
+ else if(i.state==="unlocked")body=i.redoing?`<label class="f" for="redo-${i.id}">What should change?</label><textarea id="redo-${i.id}" maxlength="400" placeholder="e.g. show the full length of the shirt"></textarea><div class="row"><button class="btn p sm" data-a="redo" data-id="${i.id}">Redo (${2-i.redos} free left)</button><button class="btn sm" data-a="redo-cancel" data-id="${i.id}">Cancel</button></div>`
+  :`<span class="pill ok">${i.auto?"Unlocked after 24 hours":"Approved by "+esc(m.name)}</span><div class="row"><button class="btn p sm" data-a="approve" data-id="${i.id}">Keep</button><button class="btn sm" data-a="redo-open" data-id="${i.id}" ${i.redos>=2?"disabled":""}>Redo${i.redos>=2?" (none left)":""}</button></div>`;
+ else if(i.state==="approved")body=`<span class="pill ok">Kept</span><button class="btn sm" data-a="download" style="justify-self:start">Download</button>`;
+ else if(i.state==="choice")body=`<span class="pill no">${esc(m.name)} didn't approve it 3 times</span><p class="small muted">Pick another model for this pose, or get your ${i.price} credit${i.price>1?"s":""} back.</p><div class="row"><button class="btn p sm" data-a="other" data-id="${i.id}">Pick another model</button><button class="btn sm" data-a="refund" data-id="${i.id}">Refund</button></div>`;
+ else if(i.state==="refunded")body=`<span class="pill">Refunded ${i.price} credit${i.price>1?"s":""}</span>`;
+ return `<article class="ic">${shotHtml(i)}<div class="side">${body}</div></article>`}
+const foot=(back,label,act,dis)=>`<div class="foot"><button class="btn" data-go="${back}">Back</button><button class="btn p" data-a="${act}" ${dis?"disabled":""}>${label}</button></div>`;
+
+function render(){$("#app").innerHTML=V[S.screen]();renderTop();renderBE();if(S.screen==="processing")runProcessing()}
+
+/* ---------- actions ---------- */
+let nid=1,pt=[];
+function makeImages(){const m=model();S.images=[...S.images,...S.poses.map(p=>({id:nid++,model:m.id,pose:p,state:"preview",unlock:Date.now()+24*H,objections:0,redos:0,price:m.price,v:0}))]}
+function runProcessing(){pt.forEach(clearTimeout);const set=k=>document.querySelectorAll("#plist li").forEach((li,i)=>li.className=i<k?"done":i===k?"now":"");
+ set(0);pt=[1,2,3,4].map(k=>setTimeout(()=>{if(S.screen!=="processing")return;set(k);
+  if(k===1)log("process-order",`garment classified: ${GARMENT.kind}, ${GARMENT.cov} coverage`);
+  if(k===2)log("process-garment ×"+S.poses.length,"try-on with "+model().name+"'s poses, 6 at a time");
+  if(k===4){log("process-garment","checks passed; previews saved; unlock_at = now + 24h");makeImages();setTimeout(()=>go("order"),500)}},k*900))}
+const find=id=>S.images.find(i=>i.id===+id);
+const A={
+ start:()=>{log("Descope sign-up-or-in","brand signed in; organisation created");go("upload")},
+ skip:()=>{S.classified=true;S.model="sara";S.poses=["front","close_up"];S.credits-=6;makeImages();log("(demo) order placed","2 images with Sara K., 6 credits reserved");go("order")},
+ classify:()=>{S.classified=true;log("classifyGarment (vision model)",`kind = ${GARMENT.kind}, coverage = ${GARMENT.cov}`);render()},
+ "upload-next":()=>{log("POST /api/orders + POST /api/uploads","draft order; garment uploaded to Backblaze");go("models")},
+ "models-next":()=>go("poses"),
+ place:()=>{const m=model(),c=S.poses.length*m.price;S.credits-=c;S.orders++;log("POST /api/orders/{id}/submit",`${c} credits reserved (${S.poses.length} × ${m.price}); process-order started`);go("processing")},
+ "m-approve":id=>{const i=find(id);i.state="unlocked";i.auto=false;log("approveImage (model)",`${model().name} approved ${PNAME[i.pose]}: full image unlocked`);toast(`${model().name} approved it. You can use it now.`);render()},
+ "m-object":id=>{const i=find(id);i.objections++;
+  if(i.objections>=3){i.state="choice";log("objectToImage (model)","3rd objection: no more tries with this model");render();return}
+  i.state="remaking";i.by="model";log("objectToImage (model)",`"${MODEL_NOTES[i.objections-1]}" saved in model_reports; remaking with her note`);render();
+  setTimeout(()=>{i.state="preview";i.v++;i.unlock=Date.now()+24*H;log("process-garment (remake)",`try ${i.objections+1}: new preview, fresh 24 hours`);if(S.screen==="order")render()},2200)},
+ skip24:()=>{S.images.filter(i=>i.state==="preview").forEach(i=>{i.state="unlocked";i.auto=true});log("(no job) 24 hours pass","previews past unlock_at now show the full image");toast("24 hours passed with no objection. Your photos are unlocked.");render()},
+ approve:id=>{const i=find(id);i.state="approved";log("reviewImage approve",`${PNAME[i.pose]} kept`);render()},
+ "redo-open":id=>{find(id).redoing=true;render();$(`#redo-${id}`)?.focus()},
+ "redo-cancel":id=>{find(id).redoing=false;render()},
+ redo:id=>{const i=find(id),note=$(`#redo-${id}`).value.trim();i.redoing=false;i.redos++;i.state="remaking";i.by="brand";log("reviewImage reject",`redo ${i.redos} of 2${note?`, note: "${note}"`:""}; the new image goes to the model again`);render();
+  setTimeout(()=>{i.state="preview";i.v++;i.unlock=Date.now()+24*H;i.objections=0;if(S.screen==="order")render()},2200)},
+ other:id=>{const i=find(id);i.state="refunded";S.credits+=i.price;S.poses=[i.pose];S.model="";log("credits returned",`${i.price} credits back; pick another model for ${PNAME[i.pose]}`);toast("Credits returned. Pick another model for this pose.");go("models")},
+ refund:id=>{const i=find(id);i.state="refunded";S.credits+=i.price;log("refund",`${i.price} credits back to the brand`);render()},
+ share:()=>{const u=location.origin+"/share/demo-7f3k";navigator.clipboard?.writeText(u).then(()=>toast("Share link copied. It shows only unlocked photos."),()=>toast("Share link: "+u));log("share link","/share/{token} shows unlocked images only")},
+ download:()=>toast("In the real app this downloads the full-size photo."),
+ new:()=>{const c=S.credits,l=S.log;S=fresh();S.credits=c;S.log=l;go("upload")}
+};
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-a],[data-go]");if(!t)return;
+ if(t.dataset.go)return go(t.dataset.go);
+ const f=A[t.dataset.a];if(f&&!t.disabled)f(t.dataset.id);
+});
+document.addEventListener("input",e=>{
+ const el=e.target;
+ if(el.id==="g-name")S.garment.name=el.value;
+ if(el.id==="g-scene")S.sceneText=el.value;
+});
+document.addEventListener("change",e=>{
+ const el=e.target;
+ if(el.id==="gfile"&&el.files?.[0]){ownGarment=URL.createObjectURL(el.files[0]);S.garment.src="own";S.classified=false;render()}
+ if(el.name==="scene"){S.scene=el.value;render()}
+ if(el.name==="model"){S.model=el.value;render()}
+ if(el.name==="pose"){S.poses=[...document.querySelectorAll('input[name=pose]:checked')].map(x=>x.value);render()}
+});
+setInterval(()=>{document.querySelectorAll("[data-cd]").forEach(el=>{const i=find(el.dataset.cd);if(i)el.textContent=fmt(Math.max(0,i.unlock-Date.now()))})},1000);
+const start=d=>{if(d&&d.screen){S={...fresh(),...d};if(S.garment.src==="own")S.garment.src="sample";if(S.screen==="processing")S.screen="poses";S.images.forEach(i=>{if(i.state==="remaking")i.state="preview"})}render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
