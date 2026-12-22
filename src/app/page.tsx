@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ModelFigure } from "@/components/illustrations";
 import { HeroShowcase } from "@/components/hero-showcase";
 import { Logo } from "@/components/logo";
 
@@ -16,12 +15,6 @@ const FEATURES = [
   { title: "Pay per photo", body: "One credit is one finished image. Images we can't generate are refunded automatically." },
 ];
 
-const ROSTER = [
-  { tone: "#e8c4a8", hair: "#d9b26a" },
-  { tone: "#8d5a3b", hair: "#1b1411" },
-  { tone: "#c9a58a", hair: "#2b211c" },
-  { tone: "#f0d2bd", hair: "#5a3a26" },
-];
 
 export default function Home() {
   return (
@@ -76,13 +69,14 @@ export default function Home() {
             </p>
             <Link href="/models/join" className="btn-primary mt-6">Become a model</Link>
           </div>
-          <div className="grid grid-cols-4 gap-3">
-            {ROSTER.map((r, i) => (
-              <div key={i} className="grid aspect-[3/5] place-items-end overflow-hidden rounded-2xl bg-gradient-to-b from-brand-50 to-brand-100">
-                <ModelFigure tone={r.tone} hair={r.hair} className="h-[90%] w-full" />
-              </div>
-            ))}
-          </div>
+          <blockquote className="rounded-3xl bg-brand-50 p-10 md:p-12">
+            <p className="text-3xl font-semibold leading-tight tracking-tight text-ink md:text-4xl">
+              We believe AI can never replace <span className="text-brand-500">human beauty</span>.
+            </p>
+            <p className="mt-6 text-sm leading-relaxed text-muted">
+              So every photo on NinePoses starts with a real person, who agreed to it, set their own limits, and gets paid for it.
+            </p>
+          </blockquote>
         </div>
       </section>
 
