@@ -158,7 +158,7 @@ function renderSteps(){
 /* ---------- screens ---------- */
 const V={};
 V.welcome=()=>`<section class="hero"><div>
- <h1>Model from home. Get paid for every photo.</h1>
+ <h1>Model from home. Get paid when brands hire you.</h1>
  <p class="muted" style="margin-top:14px">Brands pick you for their products. You choose what you'll wear and you check every image of you before they can use it.</p>
  <ul class="benefits"><li>Upload nine photos once, about 10 minutes</li><li>Set your own limits, like modest and traditional only</li><li>Set your own daily rate for brands that hire you for up to 3 days</li><li>Approve each image, or send it back with a note</li><li>Pause or leave at any time, and your photos are deleted</li></ul>
  <div class="row"><button class="btn p" data-a="start">Become a model</button><button class="btn" data-a="skip">Skip to reviewing images</button></div>
@@ -191,7 +191,7 @@ V.consent=()=>{const c=S.consent;return `<div><h1>Your likeness licence</h1><p c
  <p>• Brands may use AI images of you, made from your photos, to sell the garments they ordered.</p>
  <p>• You see every image first. It unlocks when you approve, or after 24 hours with no objection.</p>
  <p>• Nothing is made outside your comfort limits.</p>
- <p>• You earn a share of every image a brand keeps.</p>
+ <p>• You set your daily rate and keep 70% of every hire.</p>
  <p>• Every image is marked as AI-generated.</p>
  <p>• You can leave at any time. Your photos are then deleted.</p></div>
  <div class="card" style="display:grid;gap:8px">
@@ -203,7 +203,7 @@ V.verify=()=>`<div class="card verify"><h1>Checking it's you</h1><div class="fac
 
 V.portal=()=>{const p=S.items.filter(i=>i.state==="pending"||i.state==="remaking").length;
  const st=S.status==="live"?`<span class="pill ok">Live</span>`:S.status==="paused"?`<span class="pill warn">Paused</span>`:`<span class="pill">Left NinePoses</span>`;
- return `<div class="row"><h1>Hi ${esc(S.profile.name||"Sara")}</h1>${st}<span class="small muted" style="margin-left:auto">Per photo: <b style="color:var(--brandink)">${S.price} credits</b> · Hire: <b style="color:var(--brandink)">€${esc(S.rate)}</b> a day</span></div>
+ return `<div class="row"><h1>Hi ${esc(S.profile.name||"Sara")}</h1>${st}<span class="small muted" style="margin-left:auto">Your rate: <b style="color:var(--brandink)">€${esc(S.rate)}</b> a day</span></div>
  <div class="tabs" role="tablist">${[["review",`To review${p?` (${p})`:""}`],["history","Every image of you"],["limits","Comfort limits"],["account","Account"]].map(([k,n])=>`<button role="tab" class="${S.tab===k?"on":""}" data-tab="${k}">${n}</button>`).join("")}</div>
  ${T[S.tab]()}`};
 const T={};
@@ -237,7 +237,7 @@ T.limits=()=>`<div class="card" style="display:grid;gap:10px">${COVER.map(([k,t,
  <div><button class="btn p" data-a="save-limits">Save limits</button></div>`;
 T.account=()=>S.status==="withdrawn"?`<div class="card"><h3>You've left NinePoses</h3><p class="muted small" style="margin-top:6px">Your photos were deleted and brands can't book you. <button class="btn sm" data-a="restart">Start the demo again</button></p></div>`:
  `<div class="card">${rateField()}<button class="btn sm" data-a="save-rate" style="margin-top:12px">Save rate</button></div>
- <div class="card"><h3>Earnings</h3><p class="muted small" style="margin-top:6px">Coming soon: what each kept image and hire paid you, and payouts to your bank.</p></div>
+ <div class="card"><h3>Earnings</h3><p class="muted small" style="margin-top:6px">Coming soon: what each hire paid you, and payouts to your bank.</p></div>
  <div class="card row" style="justify-content:space-between"><div><h3>${S.status==="paused"?"Bookings paused":"Pause new bookings"}</h3><p class="small muted">Brands can't pick you while paused. Your images stay.</p></div><button class="btn" data-a="pause">${S.status==="paused"?"Resume":"Pause"}</button></div>
  <div class="card row" style="justify-content:space-between"><div><h3>Leave NinePoses</h3><p class="small muted">Deletes your photos. You can't undo this.</p></div><button class="btn d" data-a="leave">Leave</button></div>
  <div class="card row" style="justify-content:space-between;background:var(--brand2)"><div><h3>Like what you see?</h3><p class="small muted">Sign up for real in about 10 minutes.</p></div><a class="btn p" href="/models/join" style="text-decoration:none">Become a model</a></div>

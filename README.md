@@ -49,8 +49,7 @@ Brands upload simple garment photos and get back studio photos worn by a fixed r
 
 - Delivery emails (pick a provider; see the TODO in `src/trigger/process-order.ts`)
 - Buying credits (Stripe)
-- Model earnings, payouts (Stripe Connect) and demand-based pricing
-- Hiring a model for 1 to 3 days at her own daily rate (minimum €25, up to 30 images a day, model keeps 70%)
+- **Pricing is changing to hires only:** a brand hires a model for 1 to 3 days at her own daily rate (minimum €25, up to 30 photos a day), and she keeps 70%. Per-photo credits, `base_price` and `current_price` go away. Needs a `hires` table, Stripe Checkout and Stripe Connect payouts.
 - Email alerts to models when an image is waiting for review
 - Offering the brand a different model after 3 objections (today it's a refund)
 - Inventory (the `garments.attributes` column is the starting point)

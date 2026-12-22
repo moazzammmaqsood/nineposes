@@ -83,7 +83,7 @@ export function HeroShowcase() {
             </span>
           </div>
           <figcaption className="mt-3 text-sm font-medium">Pick a model</figcaption>
-          <p className="text-xs text-muted">Real people, paid per photo</p>
+          <p className="text-xs text-muted">Real people, hired by the day</p>
         </figure>
 
         <Arrow active={step >= 3} />

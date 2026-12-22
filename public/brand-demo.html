@@ -145,7 +145,7 @@ aside code,.log code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;fon
 <header class="top">
   <a href="/" class="logo" style="color:inherit;text-decoration:none"><i>9</i>NinePoses</a>
   <span class="tag">Demo · nothing is uploaded or saved</span><a class="btn p sm" href="/orders/new" style="text-decoration:none">Start for real</a>
-  <span class="credits" id="credits"></span>
+  <span class="credits" id="credits" hidden></span>
   <nav class="steps" id="steps"></nav>
 </header>
 <div class="wrap">
@@ -185,7 +185,7 @@ function renderBE(){}
 function renderTop(){
  const i=FLOW.indexOf(S.screen);
  $("#steps").innerHTML=STEPNAMES.map(([k,n])=>{const j=FLOW.indexOf(k);return `<span class="${j===i||(k==="order"&&i>=4)?"on":j<i?"done":""}">${n}</span>`}).join("");
- $("#credits").textContent=`${S.credits} credits`;
+ const c=$("#credits");if(S.hire){const m=MODELS.find(x=>x.id===S.hire.model);c.hidden=false;c.textContent=`Hired: ${m.name}, ${S.hire.days*DAY_CAP-S.hire.used} photos left`}else c.hidden=true;
 }
 
 /* ---------- screens ---------- */
@@ -193,7 +193,7 @@ const V={};
 V.welcome=()=>`<section class="hero"><div>
  <h1>From phone photo to studio shoot</h1>
  <p class="muted" style="margin-top:14px">Upload a simple photo of your garment, pick a real model, and get studio photos of her wearing it.</p>
- <ul class="benefits"><li>Any phone photo works</li><li>Real models who agreed to it and are paid per image</li><li>Pay per photo, or hire a model for up to 3 days</li><li>Approve each photo or redo it, 2 redos free</li></ul>
+ <ul class="benefits"><li>Any phone photo works</li><li>Real models who agreed to it and are paid for every hire</li><li>Hire a model for 1 to 3 days at the rate she sets</li><li>Approve each photo or redo it, 2 redos free</li></ul>
  <div class="row"><button class="btn p" data-a="start">Start a photoshoot</button><button class="btn" data-a="skip">Skip to finished photos</button></div>
  <p class="sample" style="margin-top:14px">This is a demo with sample photos and prices. Any photo you add stays in your browser: nothing is uploaded or saved.</p></div>
  <img src="${IMG.front}" alt="Sample result: a model wearing a pink T-shirt"></section>`;
@@ -207,29 +207,25 @@ V.upload=()=>{const src=S.garment.src==="own"?ownGarment:IMG.garment;return `<di
  <label class="opt"><input type="radio" name="scene" value="custom" ${S.scene==="custom"?"checked":""}><span><b>Describe a scene</b><span>A street, a café, a beach.</span></span></label>
  ${S.scene==="custom"?`<input type="text" id="g-scene" value="${esc(S.sceneText)}" placeholder="e.g. a sunny street in Lisbon">`:""}</div></div>
  ${foot("welcome","Choose a model","upload-next",!S.classified)}`};
-V.models=()=>`<div><h1>Pick a model</h1><p class="muted" style="margin-top:8px">Real people. Pay per photo, at a price that moves with demand, or hire a model for 1 to 3 days at the rate she sets.</p></div>
+V.models=()=>`<div><h1>Pick a model</h1><p class="muted" style="margin-top:8px">Real people. Hire one for 1 to 3 days at the rate she sets.</p></div>
  <div class="models">${MODELS.map(m=>{const ok=allowed(m);return `<label class="mc ${ok?"":"off"}"><input type="radio" name="model" value="${m.id}" ${S.model===m.id?"checked":""} ${ok?"":"disabled"}>
  <div class="ph"><img src="${IMG[m.face]}" alt="${esc(m.name)}"></div>
- <div class="body"><div class="row" style="justify-content:space-between"><b>${esc(m.name)}</b><span class="price">${m.price} <span class="small muted" style="font-weight:400">credit${m.price>1?"s":""}</span></span></div>
+ <div class="body"><div class="row" style="justify-content:space-between"><b>${esc(m.name)}</b><span class="price">€${m.day} <span class="small muted" style="font-weight:400">a day</span></span></div>
  <span class="small muted">${esc(m.about)}</span>
- <span class="small">Hire: <b>€${m.day}</b> a day</span>
- <span class="small ${m.trend}">${m.trend==="up"?"↑ ":m.trend==="down"?"↓ ":""}${m.trendLabel}</span>
- <span class="pill">${esc(m.limitLabel)}</span>
+  <span class="pill">${esc(m.limitLabel)}</span>
  ${ok?"":`<span class="pill no">Not available: outside her limits</span>`}</div></label>`}).join("")}</div>
  <p class="sample">Sample models and prices. Faces are stock photos for this demo.</p>
  ${foot("upload","Choose poses","models-next",!S.model)}`;
 V.poses=()=>{const m=model(),n=S.poses.length,cost=n*m.price,h=S.hire&&S.hire.model===m.id?S.hire:null;
  const left=h?h.days*DAY_CAP-h.used:0;
  const pay=h?`<div class="card row" style="justify-content:space-between"><div><h3>Included in your hire</h3><p class="small muted">${left} of ${h.days*DAY_CAP} images left · ends in <span data-hire>${fmt(Math.max(0,h.ends-Date.now()))}</span></p></div></div>`
- :`<div class="card" style="display:grid;gap:10px">
- <label class="opt"><input type="radio" name="mode" value="photo" ${S.mode==="photo"?"checked":""}><span><b>Pay per photo · ${m.price} credit${m.price>1?"s":""} each</b><span>${n} image${n===1?"":"s"} = ${cost} credits. You have ${S.credits}.</span></span></label>
- <label class="opt"><input type="radio" name="mode" value="hire" ${S.mode==="hire"?"checked":""}><span><b>Hire ${esc(m.name)} · €${m.day} a day</b><span>Make up to ${DAY_CAP} images a day with her, any garment within her limits.</span></span></label>
- ${S.mode==="hire"?`<div class="row" role="group" aria-label="Days">${[1,2,3].map(d=>`<button class="btn sm ${S.days===d?"p":""}" data-a="days" data-id="${d}">${d} day${d>1?"s":""}</button>`).join("")}<span class="small"><b>€${m.day*S.days}</b> for up to ${DAY_CAP*S.days} images</span></div>`:""}</div>`;
- const ok=h?n&&n<=left:S.mode==="hire"?n&&n<=DAY_CAP*S.days:n&&cost<=S.credits;
+ :`<div class="card" style="display:grid;gap:12px"><h3>Hire ${esc(m.name)} · €${m.day} a day</h3><p class="small muted">Make up to ${DAY_CAP} photos a day with her, any garment within her limits.</p>
+ <div class="row" role="group" aria-label="Days">${[1,2,3].map(d=>`<button class="btn sm ${S.days===d?"p":""}" data-a="days" data-id="${d}">${d} day${d>1?"s":""}</button>`).join("")}<span class="small"><b>€${m.day*S.days}</b> for up to ${DAY_CAP*S.days} photos</span></div></div>`;
+ const ok=h?n&&n<=left:n&&n<=DAY_CAP*S.days;
  return `<div><h1>Poses</h1><p class="muted" style="margin-top:8px">Each pose is one image of ${esc(m.name)} wearing your ${esc(S.garment.name)}.</p></div>
  <div class="card"><div class="posepick">${POSES.map(([k,l])=>`<label class="chk"><input type="checkbox" name="pose" value="${k}" ${S.poses.includes(k)?"checked":""}>${l}</label>`).join("")}</div></div>
- ${pay}<p class="small muted">Anything we can't make, or a model refuses, comes back to you. Every photo still goes to ${esc(m.name)} for approval.</p>
- ${foot("models",h?"Make photos":S.mode==="hire"?`Hire for €${m.day*S.days} and make photos`:"Place order","place",!ok)}`};
+ ${pay}<p class="small muted">Photos we can't make, or that the model refuses, don't count against your hire. Every photo still goes to ${esc(m.name)} for approval.</p>
+ ${foot("models",h?"Make photos":`Hire for €${m.day*S.days} and make photos`,"place",!ok)}`};
 V.processing=()=>`<div class="card verify"><h1>Making your photos</h1>
  <ol class="steplist" id="plist" style="text-align:left">${["Checking the garment","Dressing "+esc(model().name)+" in it","Checking colour, logo and face","Sending to "+esc(model().name)+" for approval"].map((t,i)=>`<li data-i="${i}"><i>${i+1}</i>${t}</li>`).join("")}</ol></div>`;
 V.order=()=>{const m=model();const waiting=S.images.filter(i=>i.state==="preview"||i.state==="remaking").length;
@@ -254,8 +250,8 @@ function card(i){const m=MODELS.find(x=>x.id===i.model);let body="";
  else if(i.state==="unlocked")body=i.redoing?`<label class="f" for="redo-${i.id}">What should change?</label><textarea id="redo-${i.id}" maxlength="400" placeholder="e.g. show the full length of the shirt"></textarea><div class="row"><button class="btn p sm" data-a="redo" data-id="${i.id}">Redo (${2-i.redos} free left)</button><button class="btn sm" data-a="redo-cancel" data-id="${i.id}">Cancel</button></div>`
   :`<span class="pill ok">${i.auto?"Unlocked after 24 hours":"Approved by "+esc(m.name)}</span><div class="row"><button class="btn p sm" data-a="approve" data-id="${i.id}">Keep</button><button class="btn sm" data-a="redo-open" data-id="${i.id}" ${i.redos>=2?"disabled":""}>Redo${i.redos>=2?" (none left)":""}</button></div>`;
  else if(i.state==="approved")body=`<span class="pill ok">Kept</span><button class="btn sm" data-a="download" style="justify-self:start">Download</button>`;
- else if(i.state==="choice")body=`<span class="pill no">${esc(m.name)} didn't approve it 3 times</span><p class="small muted">Pick another model for this pose, or get your ${i.price} credit${i.price>1?"s":""} back.</p><div class="row"><button class="btn p sm" data-a="other" data-id="${i.id}">Pick another model</button><button class="btn sm" data-a="refund" data-id="${i.id}">Refund</button></div>`;
- else if(i.state==="refunded")body=`<span class="pill">Refunded ${i.price} credit${i.price>1?"s":""}</span>`;
+ else if(i.state==="choice")body=`<span class="pill no">${esc(m.name)} didn't approve it 3 times</span><p class="small muted">This photo doesn't count against your hire. Try another pose, or hire another model for it.</p><div class="row"><button class="btn p sm" data-a="refund" data-id="${i.id}">Try another pose</button><button class="btn sm" data-a="other" data-id="${i.id}">Hire another model</button></div>`;
+ else if(i.state==="refunded")body=`<span class="pill">Not counted in your hire</span>`;
  return `<article class="ic">${shotHtml(i)}<div class="side">${body}</div></article>`}
 const foot=(back,label,act,dis)=>`<div class="foot"><button class="btn" data-go="${back}">Back</button><button class="btn p" data-a="${act}" ${dis?"disabled":""}>${label}</button></div>`;
 
@@ -272,14 +268,13 @@ function runProcessing(){pt.forEach(clearTimeout);const set=k=>document.querySel
 const find=id=>S.images.find(i=>i.id===+id);
 const A={
  start:()=>{log("Descope sign-up-or-in","brand signed in; organisation created");go("upload")},
- skip:()=>{S.classified=true;S.model="sara";S.poses=["front","close_up"];S.credits-=6;makeImages();log("(demo) order placed","2 images with Sara K., 6 credits reserved");go("order")},
+ skip:()=>{S.classified=true;S.model="sara";S.poses=["front","close_up"];S.hire={model:"sara",days:1,ends:Date.now()+24*H,used:2,paid:60};makeImages();log("(demo) hire placed","Sara K. for 1 day, €60; 2 photos made");go("order")},
  classify:()=>{S.classified=true;log("classifyGarment (vision model)",`kind = ${GARMENT.kind}, coverage = ${GARMENT.cov}`);render()},
  "upload-next":()=>{log("POST /api/orders + POST /api/uploads","draft order; garment uploaded to Backblaze");go("models")},
  "models-next":()=>go("poses"),
  place:()=>{const m=model(),n=S.poses.length;S.orders++;
-  if(S.hire&&S.hire.model===m.id){S.hire.used+=n;log("POST /api/orders/{id}/submit",`${n} images on the active hire (${S.hire.used} of ${S.hire.days*DAY_CAP} used); no credits charged`)}
-  else if(S.mode==="hire"){S.hire={model:m.id,days:S.days,ends:Date.now()+S.days*24*H,used:n,paid:m.day*S.days};log("POST /api/hires",`${m.name} hired for ${S.days} day(s), €${m.day*S.days}; she keeps 70% (€${(m.day*S.days*0.7).toFixed(2)})`);log("POST /api/orders/{id}/submit",`${n} images on the hire; process-order started`)}
-  else{const c=n*m.price;S.credits-=c;log("POST /api/orders/{id}/submit",`${c} credits reserved (${n} × ${m.price}); process-order started`)}
+  if(S.hire&&S.hire.model===m.id){S.hire.used+=n;log("POST /api/orders/{id}/submit",`${n} images on the active hire (${S.hire.used} of ${S.hire.days*DAY_CAP} used)`)}
+  else{S.hire={model:m.id,days:S.days,ends:Date.now()+S.days*24*H,used:n,paid:m.day*S.days};log("POST /api/hires",`${m.name} hired for ${S.days} day(s), €${m.day*S.days}; she keeps 70% (€${(m.day*S.days*0.7).toFixed(2)})`);log("POST /api/orders/{id}/submit",`${n} images on the hire; process-order started`)}
   go("processing")},
  days:d=>{S.days=+d;render()},
  more:()=>{S.poses=[];go("poses")},
@@ -294,11 +289,11 @@ const A={
  "redo-cancel":id=>{find(id).redoing=false;render()},
  redo:id=>{const i=find(id),note=$(`#redo-${id}`).value.trim();i.redoing=false;i.redos++;i.state="remaking";i.by="brand";log("reviewImage reject",`redo ${i.redos} of 2${note?`, note: "${note}"`:""}; the new image goes to the model again`);render();
   setTimeout(()=>{i.state="preview";i.v++;i.unlock=Date.now()+24*H;i.objections=0;if(S.screen==="order")render()},2200)},
- other:id=>{const i=find(id);i.state="refunded";S.credits+=i.price;S.poses=[i.pose];S.model="";log("credits returned",`${i.price} credits back; pick another model for ${PNAME[i.pose]}`);toast("Credits returned. Pick another model for this pose.");go("models")},
- refund:id=>{const i=find(id);i.state="refunded";S.credits+=i.price;log("refund",`${i.price} credits back to the brand`);render()},
+ other:id=>{const i=find(id);i.state="refunded";if(S.hire)S.hire.used--;S.poses=[i.pose];S.model="";log("hire photo returned",`${PNAME[i.pose]} not counted; brand picks another model`);go("models")},
+ refund:id=>{const i=find(id);i.state="refunded";if(S.hire)S.hire.used--;log("hire photo returned",`${PNAME[i.pose]} not counted against the hire`);S.poses=[];go("poses")},
  share:()=>{const u=location.origin+"/share/demo-7f3k";navigator.clipboard?.writeText(u).then(()=>toast("Share link copied. It shows only unlocked photos."),()=>toast("Share link: "+u));log("share link","/share/{token} shows unlocked images only")},
  download:()=>toast("In the real app this downloads the full-size photo."),
- new:()=>{const c=S.credits,l=S.log;S=fresh();S.credits=c;S.log=l;go("upload")}
+ new:()=>{const h=S.hire,l=S.log;S=fresh();S.hire=h;S.log=l;go("upload")}
 };
 document.addEventListener("click",e=>{
  const t=e.target.closest("[data-a],[data-go]");if(!t)return;

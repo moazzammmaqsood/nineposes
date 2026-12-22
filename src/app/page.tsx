@@ -4,7 +4,7 @@ import { Logo } from "@/components/logo";
 
 const STEPS = [
   { n: "01", title: "Snap your garment", body: "Any phone photo works. Flat on a bed, on a hanger, crumpled background, it's fine." },
-  { n: "02", title: "Pick real models", body: "Choose from real people who have signed up to model for brands. The same faces appear across your whole catalogue." },
+  { n: "02", title: "Hire a real model", body: "Choose from real people who model for brands, and hire one for 1 to 3 days at the rate she sets." },
   { n: "03", title: "Approve or redo", body: "Studio-quality photos land in your gallery in minutes. Keep what you like, redo the rest for free." },
 ];
 
@@ -12,7 +12,7 @@ const FEATURES = [
   { title: "Real, consenting models", body: "Every model is identity-checked, signs a likeness licence and sets their own limits. Every image is marked as AI-generated." },
   { title: "True to the garment", body: "Colour, print, logo and fit are copied from your photo. Each image is checked automatically." },
   { title: "Any scene", body: "Clean studio by default, or describe a street, beach or café and we place the model there." },
-  { title: "Pay per photo", body: "One credit is one finished image. Images we can't generate are refunded automatically." },
+  { title: "Hire by the day", body: "Hire a model for 1 to 3 days at the rate she sets, and make up to 30 photos a day with her. Photos we can't make don't count." },
 ];
 
 
@@ -28,8 +28,8 @@ export default function Home() {
             From phone photo to <span className="text-brand-500">studio shoot</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted">
-            Upload simple pictures of your garments. Get back professional photos on real models, who are paid for every
-            image you keep.
+            Upload simple pictures of your garments. Get back professional photos on real models you hire
+            by the day.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Link href="/orders/new" className="btn-primary px-6 py-3 text-base">Start a photoshoot</Link>
@@ -61,9 +61,9 @@ export default function Home() {
         <div className="grid items-center gap-12 md:grid-cols-2">
           <div>
             <span className="eyebrow">For models</span>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">Model from home. Get paid for every photo.</h2>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">Model from home. Get paid when brands hire you.</h2>
             <p className="mt-4 text-muted">
-              Upload nine photos once. Brands pick you for their products and you earn a share of every image they keep. You
+              Upload nine photos once and set your own daily rate. Brands hire you for 1 to 3 days and you keep 70%. You
               choose what you&apos;re comfortable wearing, from modest and traditional only to everything, and you review every
               image of you before brands can use it.
             </p>
