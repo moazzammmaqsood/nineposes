@@ -7,12 +7,12 @@ import { presignDownload } from "@/lib/storage/b2";
 import { COVERAGE_LABELS, POSES } from "@/lib/comfort";
 import { NewOrderForm, type ModelOption } from "./new-order-form";
 import { NotReady } from "@/components/not-ready";
-import { ORDERS_READY } from "@/lib/site";
+import { ORDERS_READY, ordersMissing } from "@/lib/site";
 
 async function NewOrderPageContent() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?next=/orders/new");
-  if (!ORDERS_READY) return <NotReady what="Photo orders" />;
+  if (!ORDERS_READY) return <NotReady what="Photo orders" missing={ordersMissing()} />;
 
   const rows = await db()
     .select({ shot: t.modelShots, model: t.models })
@@ -42,10 +42,19 @@ async function NewOrderPageContent() {
   }
   const models = [...byModel.values()].map((m) => ({ ...m, shots: m.shots.sort((a, b) => a.order - b.order) }));
 
+  const [org] = await db().select().from(t.organizations).where(eq(t.organizations.id, user.orgId));
+
   return models.length === 0 ? (
-    <p className="card px-6 py-10 text-center text-muted">No models are live yet. Check back soon.</p>
+    <div className="card px-6 py-10 text-center">
+      <p className="font-medium">No models are live yet</p>
+      <p className="mt-2 text-sm text-muted">
+        Photos are made with real models who have signed up and been identity-checked. As soon as the first one is live,
+        you can start here.
+      </p>
+      <a href="/models/join" className="btn-secondary mt-5">Sign up as a model</a>
+    </div>
   ) : (
-    <NewOrderForm models={models} />
+    <NewOrderForm models={models} credits={org?.creditBalance ?? 0} />
   );
 }
 

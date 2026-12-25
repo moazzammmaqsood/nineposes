@@ -7,7 +7,7 @@ export type ShotOption = { id: string; pose: string; order: number; imageUrl: st
 export type ModelOption = { id: string; name: string; details: string; comfort: string; price: number; shots: ShotOption[] };
 type Category = "auto" | "tops" | "bottoms" | "one-pieces";
 
-export function NewOrderForm({ models }: { models: ModelOption[] }) {
+export function NewOrderForm({ models, credits: balance }: { models: ModelOption[]; credits: number }) {
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
@@ -117,9 +117,13 @@ export function NewOrderForm({ models }: { models: ModelOption[] }) {
       </section>
 
       {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      <p className={`text-sm ${credits > balance ? "text-red-700" : "text-muted"}`}>
+        You have {balance} credit{balance === 1 ? "" : "s"}.
+        {credits > balance && " This photoshoot needs more. Pick fewer poses or garments, or contact us for credits."}
+      </p>
       <button
         type="button"
-        disabled={!files.length || !selected.length || !!busy}
+        disabled={!files.length || !selected.length || !!busy || credits > balance}
         onClick={submit}
         className="btn-primary self-start px-6 py-3 text-base"
       >
